@@ -23,12 +23,17 @@ export function ScrollManager() {
     };
     ScrollTrigger.addEventListener('refresh', onRefresh);
     const stop = () => ScrollTrigger.removeEventListener('refresh', onRefresh);
-    // Só nos primeiros segundos: depois disso, a rolagem é do visitante.
-    const done = window.setTimeout(stop, 2500);
+    // Até o visitante interagir (ou 6 s, para aparelhos lentos em que as seções fixadas montam mais tarde):
+    // depois disso, a rolagem é dele.
+    const done = window.setTimeout(stop, 6000);
     window.addEventListener('wheel', stop, { once: true, passive: true });
     window.addEventListener('touchstart', stop, { once: true, passive: true });
+    window.addEventListener('keydown', stop, { once: true });
     return () => {
       stop();
+      window.removeEventListener('wheel', stop);
+      window.removeEventListener('touchstart', stop);
+      window.removeEventListener('keydown', stop);
       window.clearTimeout(timer);
       window.clearTimeout(done);
     };
