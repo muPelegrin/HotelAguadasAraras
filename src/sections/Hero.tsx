@@ -165,7 +165,7 @@ export function Hero() {
       </div>
 
       <div className="shell relative flex flex-1 flex-col justify-end pb-[clamp(1.75rem,5vh,3.5rem)] pt-[calc(var(--header-h)+3rem)]">
-        <div ref={content} className="max-w-[1040px] will-change-transform">
+        <div ref={content} className="max-w-[1280px] will-change-transform">
           <h1 className="text-step-5 leading-[0.96] tracking-[-0.02em]">
             <span className="hero-line">
               <span>Seu refúgio</span>
@@ -186,7 +186,7 @@ export function Hero() {
         </div>
 
         {/* GSAP move o invólucro; a entrada em CSS fica no elemento interno (evita capturar opacidade 0). */}
-        <div ref={bar} className="mt-10 hidden lg:block">
+        <div ref={bar} className="mt-10 hidden max-w-[1280px] lg:block">
           <div className="hero-fade rounded-[var(--radius-panel)] border border-white/12 bg-mata/55 p-5 backdrop-blur-md" style={{ animationDelay: '1.25s' }}>
             <BookingForm layout="bar" />
           </div>
@@ -195,7 +195,7 @@ export function Hero() {
 
       <p
         aria-label="Coordenadas do hotel: 22 graus e 25 minutos sul, 50 graus e 36 minutos oeste"
-        className="hero-fade pointer-events-none absolute right-[var(--gutter)] top-[calc(var(--header-h)+2.5rem)] hidden font-sans text-[0.8rem] tracking-[0.06em] text-white/70 [writing-mode:vertical-rl] md:block"
+        className="hero-fade pointer-events-none absolute right-[max(var(--gutter),calc((100%-1800px)/2))] top-[calc(var(--header-h)+2.5rem)] hidden font-sans text-[0.8rem] tracking-[0.06em] text-white/70 [writing-mode:vertical-rl] md:block"
         style={{ animationDelay: '1.4s' }}
       >
         22°25′S 50°36′O

@@ -101,7 +101,8 @@
 
 @layer components {
   .shell {
-    padding-inline: var(--gutter);
+    /* Em telas 2K/4K o conteúdo para de esticar em 1800 px e centraliza; fotos de fundo seguem de ponta a ponta. */
+    padding-inline: max(var(--gutter), calc((100% - 1800px) / 2));
   }
   .measure {
     max-width: 62ch;
