@@ -12,3 +12,4 @@ src/data/media-manifest.json
 test-results/
 playwright-report/
 .superpowers/
+public/og.jpg

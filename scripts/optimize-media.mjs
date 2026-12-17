@@ -91,6 +91,12 @@ async function main() {
     await copyFile(join(SRC, 'brand', f), join(BRAND_OUT, f));
   }
   await processVideo();
+  // Imagem de compartilhamento (Open Graph), 1200 × 630, a partir da foto oficial da piscina.
+  const og = join(root, 'public', 'og.jpg');
+  const ogSource = join(SRC, 'photos', 'piscina-tenda-1721.webp');
+  if (!(await isFresh(og, ogSource))) {
+    await sharp(ogSource).resize(1200, 630, { fit: 'cover', position: 'centre' }).jpeg({ quality: 82, mozjpeg: true }).toFile(og);
+  }
   const manifest = Object.fromEntries(entries);
   await writeFile(MANIFEST, JSON.stringify(manifest, null, 2) + '\n');
   console.log(`media: ${entries.length} fotos, marca e vídeo prontos`);
