@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { clipFor, depthTravel } from '@/motion/motion-config';
+import { proximity } from '@/motion/gallery-scroll';
 
 describe('depth layers', () => {
   it('keeps the reading plane still and moves near layers faster', () => {
@@ -21,5 +22,15 @@ describe('clip shapes', () => {
   it('clamps progress outside 0..1', () => {
     expect(clipFor('down', 2)).toBe('inset(0% 0% 0% 0%)');
     expect(clipFor('down', -1)).toBe('inset(0% 0% 100% 0%)');
+  });
+});
+
+
+describe('timeline proximity', () => {
+  it('is 1 at the center and fades linearly to 0 at the span', () => {
+    expect(proximity(500, 500, 400)).toBe(1);
+    expect(proximity(500, 900, 400)).toBe(0);
+    expect(proximity(500, 700, 400)).toBe(0.5);
+    expect(proximity(500, 2000, 400)).toBe(0);
   });
 });

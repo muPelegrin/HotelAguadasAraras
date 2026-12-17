@@ -54,3 +54,27 @@ test('with reduced motion the timeline is a native horizontal scroller', async (
   const track = page.getByTestId('day-timeline-track');
   expect(await track.evaluate((el) => getComputedStyle(el).overflowX)).toBe('auto');
 });
+
+test('the timeline photo nearest the center is larger than the ones at the edges', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'no celular a linha do tempo é uma faixa nativa, sem profundidade');
+  await page.goto('/');
+  const box = page.getByTestId('day-timeline');
+  for (const wait of [900, 900]) {
+    await box.evaluate((el) => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
+    await page.waitForTimeout(wait);
+  }
+  await page.evaluate(() => window.scrollBy({ top: window.innerHeight * 1.6, behavior: 'instant' }));
+  await page.waitForTimeout(1500);
+  const items = await page.locator('[data-timeline-item]').evaluateAll((els) =>
+    els.map((el) => {
+      const r = el.getBoundingClientRect();
+      const m = /matrix\(([-\d.e]+)/.exec(getComputedStyle(el).transform);
+      return { d: Math.abs(r.left + r.width / 2 - innerWidth / 2), s: m ? Number(m[1]) : 1 };
+    }),
+  );
+  expect(items).toHaveLength(10);
+  const nearest = items.reduce((a, b) => (b.d < a.d ? b : a));
+  const farthest = items.reduce((a, b) => (b.d > a.d ? b : a));
+  expect(nearest.s).toBeGreaterThan(farthest.s + 0.05);
+  await expect(page.locator('[data-timeline-item] time')).toHaveCount(10);
+});

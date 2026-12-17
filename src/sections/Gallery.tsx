@@ -1,16 +1,40 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { GALLERY, GALLERY_CATEGORIES, type GalleryCategory } from '@/data/gallery';
 import { Picture } from '@/components/Picture';
 import { Lightbox } from '@/components/Lightbox';
 import { DayTimeline } from './DayTimeline';
+import { useGsap } from '@/hooks/useGsap';
+import { MQ } from '@/motion/motion-config';
+
+/** Deriva de cada coluna da grade (px ao atravessar a tela): colunas vizinhas em velocidades diferentes. */
+const COLUMN_DRIFT = [14, 52, 26, 64];
 
 export function Gallery() {
   const [filter, setFilter] = useState<GalleryCategory | 'todas'>('todas');
   const [viewer, setViewer] = useState<number | null>(null);
+  const grid = useRef<HTMLUListElement>(null);
   const items = useMemo(() => (filter === 'todas' ? GALLERY : GALLERY.filter((g) => g.category === filter)), [filter]);
   const counts = useMemo(() => Object.fromEntries(GALLERY_CATEGORIES.map((c) => [c.id, GALLERY.filter((g) => g.category === c.id).length])), []);
+
+  // Grade editorial: cada coluna anda numa velocidade (o botão de cada foto se move; o item mantém a entrada em CSS).
+  useGsap(
+    grid,
+    ({ gsap }) => {
+      const mm = gsap.matchMedia();
+      mm.add(MQ.desktop, () => {
+        const buttons = Array.from(grid.current!.querySelectorAll<HTMLElement>('li > button'));
+        const lefts = [...new Set(buttons.map((b) => b.offsetLeft))].sort((a, b) => a - b);
+        buttons.forEach((b) => {
+          const drift = COLUMN_DRIFT[lefts.indexOf(b.offsetLeft) % COLUMN_DRIFT.length];
+          gsap.fromTo(b, { y: drift }, { y: -drift, ease: 'none', scrollTrigger: { trigger: grid.current, start: 'top bottom', end: 'bottom top', scrub: true } });
+        });
+      });
+      return () => mm.revert();
+    },
+    [filter],
+  );
 
   const filters: { id: GalleryCategory | 'todas'; label: string; count: number }[] = [
     { id: 'todas', label: 'Todas', count: GALLERY.length },
@@ -39,7 +63,7 @@ export function Gallery() {
           </div>
         </div>
 
-        <ul data-testid="gallery-grid" key={filter} className="gallery-grid mt-10 columns-2 gap-3 md:columns-3 md:gap-4 xl:columns-4">
+        <ul ref={grid} data-testid="gallery-grid" key={filter} className="gallery-grid mt-10 columns-2 gap-3 md:columns-3 md:gap-4 xl:columns-4">
           {items.map((g, i) => (
             <li key={g.slug} data-category={g.category} className="mb-3 break-inside-avoid md:mb-4" style={{ '--i': i } as React.CSSProperties}>
               <button
