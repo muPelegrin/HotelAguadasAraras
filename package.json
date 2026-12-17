@@ -10,7 +10,7 @@
     "dev": "next dev",
     "prebuild": "node scripts/optimize-media.mjs",
     "build": "next build",
-    "start": "serve out -l 3000",
+    "start": "node -e \"require('fs').existsSync('out/index.html')||(console.error('O site ainda não foi gerado: rode npm run build antes de npm start.'),process.exit(1))\" && serve out -l 3000",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",

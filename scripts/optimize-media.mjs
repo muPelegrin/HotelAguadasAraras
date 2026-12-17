@@ -11,10 +11,12 @@ import { existsSync } from 'node:fs';
 import { join, extname, basename } from 'node:path';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
+import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 
 const run = promisify(execFile);
-const root = new URL('..', import.meta.url).pathname;
+// fileURLToPath: no Windows, URL.pathname vira "/C:/...", um caminho inválido.
+const root = fileURLToPath(new URL('..', import.meta.url));
 const SRC = join(root, 'assets', 'source');
 const OUT = join(root, 'public', 'media');
 const BRAND_OUT = join(root, 'public', 'brand');
@@ -61,9 +63,18 @@ async function processVideo() {
     { out: 'hero-720.mp4', scale: '1280:-2', crf: '28', maxrate: '1100k' },
     { out: 'hero-480.mp4', scale: '854:-2', crf: '30', maxrate: '550k' },
   ];
-  for (const job of jobs) {
+  const pending = [];
+  for (const job of jobs) if (!(await isFresh(join(OUT, job.out), input))) pending.push(job);
+  if (pending.length === 0) return 'pronto';
+  try {
+    await run('ffmpeg', ['-version']);
+  } catch {
+    // Sem ffmpeg o site funciona: o hero mostra a foto parada (primeiro quadro do vídeo) no lugar do vídeo.
+    console.warn('media: ffmpeg não encontrado; o vídeo do hero foi pulado (o site mostra a foto parada). Instale o ffmpeg e rode "npm run media" para gerá-lo.');
+    return 'pulado (sem ffmpeg)';
+  }
+  for (const job of pending) {
     const target = join(OUT, job.out);
-    if (await isFresh(target, input)) continue;
     await run('ffmpeg', [
       '-y', '-loglevel', 'error', '-i', input, '-an',
       '-vf', `scale=${job.scale}`, '-c:v', 'libx264', '-profile:v', 'high', '-pix_fmt', 'yuv420p',
@@ -71,6 +82,7 @@ async function processVideo() {
     ]);
   }
   // A imagem parada do hero (primeiro quadro do vídeo) é a foto 'hero-aereo' em assets/source/photos.
+  return 'pronto';
 }
 
 async function main() {
@@ -82,7 +94,7 @@ async function main() {
   for (const f of await readdir(join(SRC, 'brand'))) {
     await copyFile(join(SRC, 'brand', f), join(BRAND_OUT, f));
   }
-  await processVideo();
+  const video = await processVideo();
   // Imagem de compartilhamento (Open Graph), 1200 × 630, a partir da foto oficial da piscina.
   const og = join(root, 'public', 'og.jpg');
   const ogSource = join(SRC, 'photos', 'piscina-tenda-1721.webp');
@@ -91,7 +103,7 @@ async function main() {
   }
   const manifest = Object.fromEntries(entries);
   await writeFile(MANIFEST, JSON.stringify(manifest, null, 2) + '\n');
-  console.log(`media: ${entries.length} fotos, marca e vídeo prontos`);
+  console.log(`media: ${entries.length} fotos e marca prontas; vídeo ${video}`);
 }
 
 main().catch((err) => {

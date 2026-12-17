@@ -9,7 +9,7 @@ Uma landing page imersiva para o Hotel Água das Araras (Paraguaçu Paulista, SP
 
 ## Rodar
 
-Requer Node 22 ou mais novo e `ffmpeg` (para o vídeo do hero).
+Requer Node 22 ou mais novo. O `ffmpeg` gera o vídeo do hero; sem ele o build funciona e o hero mostra a foto parada.
 
 ```bash
 npm install
