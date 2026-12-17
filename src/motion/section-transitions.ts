@@ -43,7 +43,7 @@ export function perspectiveIn({ gsap }: Tools, el: HTMLElement | null, axis: 'x'
     {
       [prop]: 0,
       ease: scrub ? 'none' : 'expo.out',
-      duration: scrub ? 1 : 1.4,
+      duration: scrub ? 1 : 1.1,
       scrollTrigger: scrub
         ? { trigger, start: opts.start ?? 'top 90%', end: opts.end ?? 'top 40%', scrub: true }
         : { trigger, start: opts.start ?? 'top 85%', once: true },

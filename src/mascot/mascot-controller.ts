@@ -80,9 +80,29 @@ export class MascotController {
     p.tilt = damp(p.tilt, t.tilt, RATE.tilt, dt);
   }
 
+  /** A pose alcançou o alvo (com o olhar): o laço de quadros pode dormir. */
+  settled(eps = 0.002): boolean {
+    const p = this.pose;
+    const t = this.target;
+    return (
+      Math.abs(p.visible - t.visible) < eps &&
+      Math.abs(p.y - t.y) < eps &&
+      Math.abs(p.scale - t.scale) < eps &&
+      Math.abs(p.yaw - (t.yaw + this.gaze.yaw)) < eps &&
+      Math.abs(p.pitch - (t.pitch + this.gaze.pitch)) < eps &&
+      Math.abs(p.tilt - t.tilt) < eps
+    );
+  }
+
+  /** Início da próxima piscada depois de `t` (s), para acordar o laço só quando ela vier. */
+  nextBlinkAfter(t: number): number {
+    this.fillBlinks(t + 8);
+    return this.blinks.find((b) => b > t)!;
+  }
+
   /** Quanto a pálpebra está fechada no instante `t` (s): 0 aberta, 1 fechada. Intervalos de 2,5 a 6 s. */
   blinkAt(t: number): number {
-    while ((this.blinks.at(-1) ?? 0) < t + 1) this.blinks.push((this.blinks.at(-1) ?? 0.8) + 2.5 + this.next() * 3.5);
+    this.fillBlinks(t + 1);
     const start = this.blinks.findLast((b) => b <= t);
     if (start === undefined) return 0;
     const k = t - start;
@@ -90,6 +110,10 @@ export class MascotController {
     if (k < BLINK.close + BLINK.hold) return 1;
     if (k < BLINK.close + BLINK.hold + BLINK.open) return 1 - (k - BLINK.close - BLINK.hold) / BLINK.open;
     return 0;
+  }
+
+  private fillBlinks(until: number) {
+    while ((this.blinks.at(-1) ?? 0) < until) this.blinks.push((this.blinks.at(-1) ?? 0.8) + 2.5 + this.next() * 3.5);
   }
 
   private retarget() {

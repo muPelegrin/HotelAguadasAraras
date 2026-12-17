@@ -20,6 +20,16 @@ export async function loadMascotSvg(host: HTMLElement, url = '/mascot/arara.svg'
 
 export type Extras = { blink: number; wing: number; sway: number; bob: number };
 
+/** Últimos valores escritos: só toca o DOM quando algo muda (sem novo desenho do SVG a cada quadro). */
+const written = new WeakMap<Element, Record<string, string>>();
+function write(el: Element, key: string, value: string, apply: () => void) {
+  const prev = written.get(el) ?? {};
+  if (prev[key] === value) return;
+  prev[key] = value;
+  written.set(el, prev);
+  apply();
+}
+
 /** Largura base da arara na tela (px), antes da escala da estação. */
 export function baseWidth(vw: number): number {
   return vw < 768 ? vw * 0.48 : Math.min(440, Math.max(240, vw * 0.26));
@@ -34,13 +44,17 @@ export function drawPose(parts: MascotParts | null, bird: HTMLElement, pose: Pos
   const x = Math.max(view.w - pose.visible * W, minLeft);
   const y = pose.y * view.h - ART.eye.y * W + extras.bob;
   const deg = ((pose.tilt + pose.pitch * 0.35) * 180) / Math.PI + extras.sway;
-  bird.style.width = `${W.toFixed(1)}px`;
+  const width = `${W.toFixed(0)}px`;
+  write(bird, 'width', width, () => (bird.style.width = width));
   bird.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${deg.toFixed(2)}deg)`;
   if (!parts) return { x, y, W };
-  const px = Math.max(-1, Math.min(1, pose.yaw / 0.3)) * 6;
-  const py = Math.max(-1, Math.min(1, pose.pitch / 0.18)) * 4;
-  parts.pupil.setAttribute('transform', `translate(${px.toFixed(2)},${py.toFixed(2)})`);
-  parts.lid.setAttribute('transform', `translate(0,${(-52 + 52 * extras.blink).toFixed(2)})`);
-  parts.wing.setAttribute('transform', `rotate(${extras.wing.toFixed(2)} ${parts.wingPivot.x.toFixed(1)} ${parts.wingPivot.y.toFixed(1)})`);
+  const px = (Math.max(-1, Math.min(1, pose.yaw / 0.3)) * 6).toFixed(1);
+  const py = (Math.max(-1, Math.min(1, pose.pitch / 0.18)) * 4).toFixed(1);
+  const pupil = `translate(${px},${py})`;
+  write(parts.pupil, 't', pupil, () => parts.pupil.setAttribute('transform', pupil));
+  const lid = `translate(0,${(-52 + 52 * extras.blink).toFixed(1)})`;
+  write(parts.lid, 't', lid, () => parts.lid.setAttribute('transform', lid));
+  const wing = `rotate(${extras.wing.toFixed(1)} ${parts.wingPivot.x.toFixed(1)} ${parts.wingPivot.y.toFixed(1)})`;
+  write(parts.wing, 't', wing, () => parts.wing.setAttribute('transform', wing));
   return { x, y, W };
 }

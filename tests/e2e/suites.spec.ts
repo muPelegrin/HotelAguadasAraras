@@ -4,6 +4,17 @@ import { stubExternal } from './helpers';
 test.beforeEach(async ({ context, page }) => {
   await stubExternal(context);
   await page.goto('/#suites');
+  // Espera a entrada em perspectiva do bloco assentar antes de clicar (alvos em movimento erram o clique).
+  await expect
+    .poll(
+      () =>
+        page.locator('#suites [data-motion="page"]').evaluate((el) => {
+          if (!el.style.transform) return 'pending'; // o GSAP ainda não montou a entrada
+          return /rotateY\((-?[\d.]+)deg\)/.exec(el.style.transform)?.[1] ?? '0'; // ao terminar, o GSAP omite rotateY(0)
+        }),
+      { timeout: 15_000 },
+    )
+    .toMatch(/^-?0(\.0\d*)?$/);
 });
 
 test('four suites as tabs, switchable with arrow keys', async ({ page }) => {

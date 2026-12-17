@@ -45,9 +45,13 @@ test('forced WebGL pool reacts to the pointer without errors', async ({ page }) 
   await page.goto('/?3d=force');
   const pool = page.getByTestId('pool');
   // Rolagem direta: a seção é fixada pelo GSAP e, com WebGL por software sob carga, nunca fica "estável"
-  // para o scrollIntoViewIfNeeded do Playwright.
-  await pool.evaluate((el) => el.scrollIntoView({ block: 'center' }));
-  await expect(pool.locator('canvas[data-ready="true"]')).toHaveCount(1, { timeout: 15_000 });
+  // para o scrollIntoViewIfNeeded do Playwright. Realinha depois que as seções fixadas são montadas no ócio
+  // (elas acrescentam altura e tirariam a piscina da área de pré-carregamento do 3D).
+  for (const wait of [900, 900]) {
+    await pool.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    await page.waitForTimeout(wait);
+  }
+  await expect(pool.locator('canvas[data-ready="true"]')).toHaveCount(1, { timeout: 30_000 });
   const box = (await pool.boundingBox())!;
   await page.mouse.move(box.x + box.width * 0.3, box.y + box.height * 0.5);
   await page.mouse.move(box.x + box.width * 0.7, box.y + box.height * 0.4, { steps: 12 });
@@ -64,12 +68,14 @@ test('the pinned pool stage brings the ofurôs forward in perspective', async ({
     await stage.evaluate((el) => el.scrollIntoView({ block: 'start' }));
     await page.waitForTimeout(wait);
   }
-  await page.evaluate(() => window.scrollBy(0, window.innerHeight * 1.02));
+  await page.evaluate(() => window.scrollBy(0, window.innerHeight * 1.2));
   await page.waitForTimeout(1400);
   await expect(card).toBeInViewport();
   await expect(card).toContainText('32 °C');
-  const rot = await card.evaluate((el) => /rotateX\((-?[\d.]+)deg\)/.exec(el.style.transform)?.[1] ?? '0');
-  expect(Math.abs(Number(rot))).toBeLessThan(0.5);
+  // O scrub é suavizado: espera o cartão assentar.
+  await expect
+    .poll(async () => Math.abs(Number(await card.evaluate((el) => /rotateX\((-?[\d.]+)deg\)/.exec(el.style.transform)?.[1] ?? '0'))))
+    .toBeLessThan(0.5);
 });
 
 test('on phones the ofurô card shows without pinning', async ({ page }) => {

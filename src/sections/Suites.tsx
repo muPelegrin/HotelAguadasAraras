@@ -87,7 +87,7 @@ export function Suites() {
           </div>
         </div>
 
-        <div ref={stage} className="mt-14 grid gap-10 lg:grid-cols-12 lg:gap-8">
+        <div ref={stage} data-motion="page" className="mt-14 grid gap-10 lg:grid-cols-12 lg:gap-8">
           <div
             role="tablist"
             aria-label="Categorias de suíte"

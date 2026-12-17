@@ -80,6 +80,23 @@ describe('controller', () => {
     expect(c.pose.visible).toBeCloseTo(0, 2);
   });
 
+  it('knows when it has settled, so the frame loop can sleep', () => {
+    const c = new MascotController({ w: 1440, h: 900 });
+    c.setStation('hero');
+    c.setState('reveal');
+    expect(c.settled()).toBe(false);
+    for (let i = 0; i < 400; i++) c.tick(1 / 60);
+    expect(c.settled()).toBe(true);
+  });
+
+  it('tells when the next blink starts, so the loop can wake for it', () => {
+    const c = new MascotController({ w: 1440, h: 900 });
+    const next = c.nextBlinkAfter(1);
+    expect(next).toBeGreaterThan(1);
+    expect(c.blinkAt(next + 0.08)).toBeGreaterThan(0.5);
+    expect(c.blinkAt((1 + next) / 2)).toBe(0);
+  });
+
   it('blinks briefly and deterministically', () => {
     const c = new MascotController({ w: 1440, h: 900 });
     const samples = Array.from({ length: 600 }, (_, i) => c.blinkAt(i / 60));

@@ -50,6 +50,8 @@ export function Mascot() {
     let flutterAt = -10;
     let cursor: Point | null = null;
     let gazeUntil = 0;
+    let lastPointer = 0;
+    let sleep: number | undefined;
     let disposed = false;
     const cleanups: (() => void)[] = [];
 
@@ -108,14 +110,8 @@ export function Mascot() {
       const top = c.pose.y * view.h - ART.eye.y * W;
       const minLeft = avoidLeft(top + 0.08 * W, top + 0.92 * W);
       const k = Math.min(1, Math.max(0, t - flutterAt) / 0.9);
-      const extras = animate
-        ? {
-            blink: c.blinkAt(t),
-            wing: k < 1 ? -6 * Math.sin(k * Math.PI * 4) * (1 - k) : 0,
-            sway: Math.sin(t * 0.9) * 0.6,
-            bob: Math.sin(t * 1.4) * 2.5,
-          }
-        : { blink: 0, wing: 0, sway: 0, bob: 0 };
+      // Balanço e respiração ficam no CSS (compositor); aqui só o que reage: piscada e bater de asa.
+      const extras = animate ? { blink: c.blinkAt(t), wing: k < 1 ? -6 * Math.sin(k * Math.PI * 4) * (1 - k) : 0, sway: 0, bob: 0 } : { blink: 0, wing: 0, sway: 0, bob: 0 };
       drawPose(parts, birdEl, c.pose, extras, view, minLeft);
       // A foto-âncora fica NA FRENTE: recorta a área dela da camada da arara.
       if (behind) {
@@ -150,9 +146,23 @@ export function Mascot() {
         last = 0;
         return;
       }
-      raf = requestAnimationFrame(frame);
+      // Parada e sem nada acontecendo: o laço dorme até a próxima piscada (ou até a rolagem/cursor acordá-lo).
+      const t = (time - t0) / 1000;
+      const now = performance.now();
+      const busy =
+        !c.settled() || c.blinkAt(t) > 0 || t - flutterAt < 0.9 || now - lastPointer < 600 || now < gazeUntil || (c.station.behind && c.state !== 'retreat');
+      if (busy) {
+        raf = requestAnimationFrame(frame);
+        return;
+      }
+      last = 0;
+      sleep = window.setTimeout(wake, Math.max(16, (c.nextBlinkAfter(t) - t) * 1000));
     };
     function wake() {
+      if (sleep !== undefined) {
+        window.clearTimeout(sleep);
+        sleep = undefined;
+      }
       if (reduced || disposed || raf || document.hidden) return;
       raf = requestAnimationFrame(frame);
     }
@@ -267,10 +277,14 @@ export function Mascot() {
       };
       window.addEventListener('scroll', onScroll, { passive: true });
       cleanups.push(() => window.removeEventListener('scroll', onScroll));
-      if (fine) cleanups.push(trackCursor((p) => {
-        cursor = p;
-        if (c.state !== 'hidden') wake();
-      }));
+      if (fine)
+        cleanups.push(
+          trackCursor((p) => {
+            cursor = p;
+            lastPointer = performance.now();
+            if (c.state !== 'hidden') wake();
+          }),
+        );
     };
 
     const onResize = () => {
@@ -301,6 +315,7 @@ export function Mascot() {
     return () => {
       disposed = true;
       if (raf) cancelAnimationFrame(raf);
+      if (sleep !== undefined) window.clearTimeout(sleep);
       if (idle !== undefined) {
         if (w.cancelIdleCallback) w.cancelIdleCallback(idle);
         else window.clearTimeout(idle);
