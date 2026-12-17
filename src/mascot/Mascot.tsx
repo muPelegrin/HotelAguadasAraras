@@ -7,6 +7,7 @@ import { trackCursor, type Point } from './mascot-cursor-tracking';
 import { STATIONS } from './mascot-scroll-states';
 import { ART, baseWidth, drawPose, loadMascotSvg, type MascotParts } from './mascot-renderer';
 import type { MascotState, Station, StationId } from './mascot-states';
+import { idleQueue } from '@/hooks/idle-queue';
 
 /** O que a arara nunca cobre: botões e links do cabeçalho e do topo, títulos, o convite final, WhatsApp e barra de reserva. */
 const AVOID = [
@@ -21,8 +22,6 @@ const AVOID = [
   '[data-station="final"] button',
   '[data-mascot-avoid]',
 ].join(',');
-
-type IdleWindow = Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number; cancelIdleCallback?: (id: number) => void };
 
 /**
  * A arara da marca espiando pela borda direita (Peek-a-boo + quebra de moldura). Uma camada fixa que nunca
@@ -303,11 +302,10 @@ export function Mascot() {
     window.addEventListener('resize', onResize);
     document.addEventListener('visibilitychange', onVisibility);
 
-    // Carrega depois do conteúdo principal, quando o navegador fica ocioso.
-    const w = window as IdleWindow;
-    let idle: number | undefined;
+    // Carrega depois do conteúdo principal, na fila do ócio, atrás das animações das seções.
+    let cancelIdle: (() => void) | undefined;
     const start = () => {
-      idle = w.requestIdleCallback ? w.requestIdleCallback(() => void mount(), { timeout: 1500 }) : window.setTimeout(() => void mount(), 300);
+      cancelIdle = idleQueue().add(() => void mount());
     };
     if (document.readyState === 'complete') start();
     else window.addEventListener('load', start, { once: true });
@@ -316,10 +314,7 @@ export function Mascot() {
       disposed = true;
       if (raf) cancelAnimationFrame(raf);
       if (sleep !== undefined) window.clearTimeout(sleep);
-      if (idle !== undefined) {
-        if (w.cancelIdleCallback) w.cancelIdleCallback(idle);
-        else window.clearTimeout(idle);
-      }
+      cancelIdle?.();
       window.removeEventListener('load', start);
       window.removeEventListener('resize', onResize);
       document.removeEventListener('visibilitychange', onVisibility);

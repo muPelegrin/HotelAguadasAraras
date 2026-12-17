@@ -13,6 +13,7 @@ export default defineConfig({
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
     { name: 'mobile', use: { ...devices['Pixel 7'] }, testMatch: /(shell|responsive|suites|gallery|mascot)\.spec\.ts/ },
+    { name: 'tablet', use: { ...devices['Desktop Chrome'], viewport: { width: 768, height: 1024 } }, testMatch: /(responsive|mascot)\.spec\.ts/ },
   ],
   webServer: {
     command: `npx serve out -l ${PORT} --no-clipboard`,

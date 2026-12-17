@@ -72,6 +72,7 @@ test('every id in the document is unique', async ({ page }) => {
 test('header comes back into view when it receives keyboard focus after hiding', async ({ page, isMobile }) => {
   test.skip(isMobile, 'cabeçalho com links só no desktop');
   await page.goto('/');
+  test.skip(await page.locator('header[data-site-header] nav').isHidden(), 'abaixo de 1024 px a navegação é o menu, sem links no cabeçalho');
   await page.mouse.wheel(0, 1600);
   await page.waitForTimeout(300);
   await page.mouse.wheel(0, 600);
@@ -81,4 +82,30 @@ test('header comes back into view when it receives keyboard focus after hiding',
   await page.waitForTimeout(700);
   const top = await header.evaluate((el) => el.getBoundingClientRect().top);
   expect(top).toBeGreaterThanOrEqual(0);
+});
+
+test('resizing mid-page from 1440 to 800 leaves every section readable', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'redimensionar a janela no meio da página é um caso de desktop');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  await page.waitForTimeout(1500);
+  await page.locator('#lazer').evaluate((el) => el.scrollIntoView({ behavior: 'instant' }));
+  await page.waitForTimeout(800);
+  await page.setViewportSize({ width: 800, height: 900 });
+  await page.waitForTimeout(800);
+  for (let i = 0; i < 45; i++) {
+    await page.mouse.wheel(0, 700);
+    await page.waitForTimeout(40);
+  }
+  await page.waitForTimeout(1500);
+  const stuck = await page.locator('[data-motion]').evaluateAll((els) =>
+    els
+      .map((e) => ({ m: e.getAttribute('data-motion'), clip: getComputedStyle(e).clipPath, opacity: Number(getComputedStyle(e).opacity) }))
+      .filter(
+        ({ clip, opacity }) =>
+          !(clip === 'none' || /^inset\(0(px|%)?( 0(px|%)?){0,3}( round [^)]*)?\)$/.test(clip) || /^circle\((1[0-9]{2}|[2-9][0-9]{2})%/.test(clip)) || opacity < 0.99,
+      ),
+  );
+  expect(stuck).toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
 });
