@@ -7,6 +7,8 @@ import { ExternalIcon, WhatsAppIcon } from '@/components/icons';
 import { DAY_USE } from '@/data/dayuse';
 import { WHATSAPP } from '@/data/hotel';
 import { useGsap } from '@/hooks/useGsap';
+import { revealClip } from '@/motion/section-transitions';
+import { layerParallax } from '@/motion/parallax-controller';
 
 function Check() {
   return (
@@ -21,19 +23,27 @@ export function DayUse() {
   const photo = useRef<HTMLDivElement>(null);
   const ticket = useRef<HTMLDivElement>(null);
 
-  // A foto assenta devagar; o ingresso entra levemente inclinado e se acomoda, como se fosse destacado.
-  useGsap(root, ({ gsap }) => {
+  // O dia se abre a partir do ingresso: a foto é revelada num círculo que nasce no centro do ingresso e cresce
+  // com a rolagem. O ingresso fica num plano mais próximo (corre mais rápido), entra inclinado e assenta.
+  useGsap(root, (tools) => {
+    const { gsap } = tools;
+    const box = root.current!.getBoundingClientRect();
+    const t = ticket.current!.getBoundingClientRect();
+    const origin = { x: ((t.left + t.width / 2 - box.left) / box.width) * 100, y: ((t.top + t.height / 2 - box.top) / box.height) * 100 };
+    revealClip(tools, photo.current, 'circle', { scrub: true, origin, trigger: root.current!, start: 'top 85%', end: 'top 5%' });
     gsap.fromTo(photo.current, { scale: 1.16 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: root.current, start: 'top bottom', end: 'bottom top', scrub: true } });
+    layerParallax(tools, root.current!);
     gsap.fromTo(
       ticket.current,
       { rotate: -5, yPercent: 14, opacity: 0 },
       { rotate: 0, yPercent: 0, opacity: 1, duration: 1.3, ease: 'expo.out', scrollTrigger: { trigger: ticket.current, start: 'top 85%', once: true } },
     );
+    gsap.from(ticket.current!.querySelectorAll('li'), { x: 14, opacity: 0, duration: 0.9, ease: 'expo.out', stagger: 0.07, delay: 0.25, scrollTrigger: { trigger: ticket.current, start: 'top 85%', once: true } });
   });
 
   return (
     <section id="day-use" ref={root} aria-labelledby="dayuse-title" className="relative isolate overflow-hidden bg-piscina">
-      <div ref={photo} className="absolute inset-0 -z-10 will-change-transform">
+      <div ref={photo} data-motion="iris" className="absolute inset-0 -z-10 will-change-transform">
         <Picture slug={DAY_USE.photo.slug} alt={DAY_USE.photo.alt} sizes="100vw" className="absolute inset-0" imgClassName="h-full w-full object-cover" />
       </div>
       <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgb(5_45_84/0.82)_0%,rgb(5_45_84/0.45)_45%,rgb(5_45_84/0.15)_100%)]" />
@@ -52,7 +62,8 @@ export function DayUse() {
           </p>
         </div>
 
-        <div ref={ticket} className="lg:col-span-5 lg:col-start-8">
+        <div data-depth="1.35" className="lg:col-span-5 lg:col-start-8">
+        <div ref={ticket}>
           <div className="ticket relative bg-white text-tinta shadow-[var(--shadow-float)]">
             <div className="p-7 sm:p-9">
               <p className="text-[0.95rem] font-semibold text-folha">Ingresso</p>
@@ -84,6 +95,7 @@ export function DayUse() {
               </div>
             </div>
           </div>
+        </div>
         </div>
       </div>
     </section>

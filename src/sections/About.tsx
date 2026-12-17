@@ -6,18 +6,27 @@ import { PawIcon } from '@/components/icons';
 import { ABOUT } from '@/data/leisure';
 import { WHATSAPP } from '@/data/hotel';
 import { useGsap } from '@/hooks/useGsap';
-import { parallax, revealMasks } from '@/animations/reveal';
+import { parallax } from '@/animations/reveal';
+import { revealClip } from '@/motion/section-transitions';
+import { layerParallax } from '@/motion/parallax-controller';
 
 export function About() {
   const root = useRef<HTMLElement>(null);
   const main = useRef<HTMLDivElement>(null);
   const detail = useRef<HTMLDivElement>(null);
+  const mainPhoto = useRef<HTMLDivElement>(null);
+  const detailPhoto = useRef<HTMLDivElement>(null);
 
-  // Duas fotos em velocidades diferentes: a de trás quase parada, a da frente sobe mais rápido.
+  // Três planos: a foto principal sobe devagar e se revela de baixo para cima; a de detalhe corre mais rápido,
+  // surge da direita e assenta de um leve giro; a missão flutua um pouco à frente do texto.
   useGsap(root, (tools) => {
-    revealMasks(tools, root.current!);
+    const { gsap } = tools;
     parallax(tools, main.current, 10);
     parallax(tools, detail.current, -34);
+    layerParallax(tools, root.current!);
+    revealClip(tools, mainPhoto.current, 'up', { scrub: true, start: 'top 92%', end: 'top 30%' });
+    revealClip(tools, detailPhoto.current, 'left', { scrub: true, start: 'top 95%', end: 'top 50%' });
+    gsap.fromTo(detailPhoto.current, { rotate: -4 }, { rotate: 0, ease: 'none', scrollTrigger: { trigger: detailPhoto.current, start: 'top 95%', end: 'top 50%', scrub: true } });
   });
 
   return (
@@ -52,7 +61,7 @@ export function About() {
             ))}
           </dl>
 
-          <figure className="mt-12 border-l-2 border-sol pl-6">
+          <figure data-depth="1.35" className="mt-12 border-l-2 border-sol pl-6">
             <blockquote className="font-display text-step-2 leading-tight text-mata">“{ABOUT.mission}”</blockquote>
             <figcaption className="mt-3 text-[0.92rem] text-tinta-2">Missão do Hotel Água das Araras</figcaption>
           </figure>
@@ -60,7 +69,7 @@ export function About() {
 
         <div className="relative h-[clamp(520px,128vw,760px)] lg:col-span-6 lg:col-start-7 lg:h-[min(64vw,800px)]">
           <div ref={main} className="absolute right-0 top-0 w-[78%] lg:w-[72%]">
-            <div data-reveal="mask" className="overflow-hidden rounded-[var(--radius-photo)]">
+            <div ref={mainPhoto} data-motion="rise" className="overflow-hidden rounded-[var(--radius-photo)]">
               <Picture
                 slug={ABOUT.photos.main.slug}
                 alt={ABOUT.photos.main.alt}
@@ -70,7 +79,7 @@ export function About() {
             </div>
           </div>
           <div ref={detail} className="absolute bottom-0 left-0 w-[50%] lg:bottom-auto lg:top-[47%] lg:w-[46%]">
-            <div data-reveal="mask" className="overflow-hidden rounded-[var(--radius-photo)] border-[6px] border-cal shadow-[var(--shadow-soft)]">
+            <div ref={detailPhoto} data-motion="sweep" className="overflow-hidden rounded-[var(--radius-photo)] border-[6px] border-cal shadow-[var(--shadow-soft)]">
               <Picture
                 slug={ABOUT.photos.detail.slug}
                 alt={ABOUT.photos.detail.alt}
