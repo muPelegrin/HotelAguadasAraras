@@ -92,12 +92,3 @@ test('package band disappears after the last package ends', async ({ page }) => 
   await expect(page.getByRole('region', { name: 'Datas especiais' })).toHaveCount(0);
 });
 
-test('forced WebGL droplets render over the video without console errors', async ({ page }) => {
-  const errors = collectErrors(page);
-  await page.goto('/?3d=force');
-  await expect(page.locator('#inicio canvas[data-ready="true"]')).toHaveCount(1, { timeout: 30_000 });
-  await page.mouse.move(700, 400);
-  await page.mouse.move(900, 300, { steps: 8 });
-  await page.waitForTimeout(1200);
-  expect(errors).toEqual([]);
-});

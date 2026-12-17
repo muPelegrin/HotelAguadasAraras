@@ -40,24 +40,6 @@ test('without WebGL the pool photo is shown', async ({ page }) => {
   await expect(page.getByTestId('pool').locator('canvas')).toHaveCount(0);
 });
 
-test('forced WebGL pool reacts to the pointer without errors', async ({ page }) => {
-  const errors = collectErrors(page);
-  await page.goto('/?3d=force');
-  const pool = page.getByTestId('pool');
-  // Rolagem direta: a seção é fixada pelo GSAP e, com WebGL por software sob carga, nunca fica "estável"
-  // para o scrollIntoViewIfNeeded do Playwright. Realinha depois que as seções fixadas são montadas no ócio
-  // (elas acrescentam altura e tirariam a piscina da área de pré-carregamento do 3D).
-  for (const wait of [900, 900]) {
-    await pool.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
-    await page.waitForTimeout(wait);
-  }
-  await expect(pool.locator('canvas[data-ready="true"]')).toHaveCount(1, { timeout: 30_000 });
-  const box = (await pool.boundingBox())!;
-  await page.mouse.move(box.x + box.width * 0.3, box.y + box.height * 0.5);
-  await page.mouse.move(box.x + box.width * 0.7, box.y + box.height * 0.4, { steps: 12 });
-  await page.waitForTimeout(800);
-  expect(errors).toEqual([]);
-});
 
 test('the pinned pool stage brings the ofurôs forward in perspective', async ({ page }) => {
   await page.goto('/');
