@@ -9,7 +9,7 @@ export default defineConfig({
   fullyParallel: true,
   workers: 4,
   reporter: [['list']],
-  use: { baseURL: `http://127.0.0.1:${PORT}`, trace: 'off', locale: 'pt-BR', timezoneId: 'America/Sao_Paulo' },
+  use: { baseURL: `http://127.0.0.1:${PORT}`, actionTimeout: 10_000, trace: 'off', locale: 'pt-BR', timezoneId: 'America/Sao_Paulo' },
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
     { name: 'mobile', use: { ...devices['Pixel 7'] }, testMatch: /(shell|responsive|suites|gallery)\.spec\.ts/ },
