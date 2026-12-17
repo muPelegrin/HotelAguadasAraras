@@ -6,7 +6,7 @@
  * Originais em assets/source/ (fotos oficiais coletadas em aguadasararas.com.br — ver docs/auditoria).
  * É incremental: arquivos já gerados e mais novos que o original não são refeitos.
  */
-import { mkdir, readdir, stat, copyFile, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, stat, copyFile, writeFile, readFile, unlink } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { join, extname, basename } from 'node:path';
 import { execFile } from 'node:child_process';
@@ -85,12 +85,39 @@ async function processVideo() {
   return 'pronto';
 }
 
+/**
+ * Em build de CI (Vercel), as variantes já vêm versionadas no repositório. Depois de um git clone as datas
+ * dos arquivos não dizem nada, então confere pelo conteúdo do manifesto: se toda foto de origem tem entrada
+ * e todo arquivo listado existe, não há o que gerar.
+ */
+async function committedMediaIsComplete(photos) {
+  if (!existsSync(MANIFEST)) return false;
+  const manifest = JSON.parse(await readFile(MANIFEST, 'utf8'));
+  const slugs = photos.map((f) => basename(f, extname(f)));
+  if (slugs.length !== Object.keys(manifest).length || !slugs.every((s) => manifest[s])) return false;
+  const files = slugs.flatMap((s) => manifest[s].widths.flatMap((w) => [`${s}-${w}.avif`, `${s}-${w}.webp`]));
+  files.push('hero-720.mp4', 'hero-480.mp4');
+  return files.every((f) => existsSync(join(OUT, f))) && existsSync(join(root, 'public', 'og.jpg'));
+}
+
+/** Apaga variantes que nenhuma foto usa mais (por exemplo, depois de trocar uma foto por outra maior). */
+async function pruneOrphans(entries) {
+  const keep = new Set(['hero-720.mp4', 'hero-480.mp4']);
+  for (const [slug, e] of entries) for (const w of e.widths) for (const ext of ['avif', 'webp']) keep.add(`${slug}-${w}.${ext}`);
+  for (const f of await readdir(OUT)) if (!keep.has(f)) await unlink(join(OUT, f));
+}
+
 async function main() {
   await mkdir(OUT, { recursive: true });
   await mkdir(BRAND_OUT, { recursive: true });
   const photos = (await readdir(join(SRC, 'photos'))).filter((f) => /\.(webp|jpe?g|png)$/i.test(f)).sort();
+  if ((process.env.CI || process.env.VERCEL) && (await committedMediaIsComplete(photos))) {
+    console.log('media: variantes versionadas completas; nada a gerar');
+    return;
+  }
   const entries = [];
   for (const file of photos) entries.push(await processPhoto(file));
+  await pruneOrphans(entries);
   for (const f of await readdir(join(SRC, 'brand'))) {
     await copyFile(join(SRC, 'brand', f), join(BRAND_OUT, f));
   }
