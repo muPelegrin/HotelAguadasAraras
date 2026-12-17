@@ -19,7 +19,7 @@ const SRC = join(root, 'assets', 'source');
 const OUT = join(root, 'public', 'media');
 const BRAND_OUT = join(root, 'public', 'brand');
 const MANIFEST = join(root, 'src', 'data', 'media-manifest.json');
-const WIDTHS = [480, 960, 1600, 2400];
+const WIDTHS = [480, 720, 960, 1280, 1600, 2400];
 
 async function isFresh(target, source) {
   if (!existsSync(target)) return false;
@@ -70,15 +70,7 @@ async function processVideo() {
       '-preset', 'slow', '-crf', job.crf, '-maxrate', job.maxrate, '-bufsize', job.maxrate.replace('k', '') * 2 + 'k', '-movflags', '+faststart', target,
     ]);
   }
-  const poster = join(OUT, 'hero-poster.webp');
-  if (!(await isFresh(poster, input))) {
-    // Primeiro quadro do vídeo: o pôster coincide com o início da reprodução (sem salto visual).
-    const frame = join(OUT, 'hero-poster.png');
-    await run('ffmpeg', ['-y', '-loglevel', 'error', '-i', input, '-frames:v', '1', frame]);
-    await sharp(frame).webp({ quality: 72 }).toFile(poster);
-    const { unlink } = await import('node:fs/promises');
-    await unlink(frame);
-  }
+  // A imagem parada do hero (primeiro quadro do vídeo) é a foto 'hero-aereo' em assets/source/photos.
 }
 
 async function main() {

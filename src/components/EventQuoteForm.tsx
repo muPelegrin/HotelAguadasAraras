@@ -1,6 +1,7 @@
 'use client';
 
-import { forwardRef, useEffect, useId, useImperativeHandle, useRef, useState, type FormEvent } from 'react';
+import { forwardRef, useId, useImperativeHandle, useRef, useState, type FormEvent } from 'react';
+import { useHydrated } from '@/hooks/useMotionPrefs';
 import { toIso } from '@/lib/booking';
 import { EVENT_SPACES, EVENT_TYPES } from '@/data/events';
 import { HOTEL } from '@/data/hotel';
@@ -23,8 +24,7 @@ export const EventQuoteForm = forwardRef<EventQuoteHandle>(function EventQuoteFo
   const nameRef = useRef<HTMLInputElement>(null);
   const [space, setSpace] = useState('');
   // Data mínima pelo relógio do visitante (o HTML é gerado no build).
-  const [today, setToday] = useState('');
-  useEffect(() => setToday(toIso(new Date())), []);
+  const today = useHydrated() ? toIso(new Date()) : '';
 
   useImperativeHandle(ref, () => ({
     preselect(s: string) {

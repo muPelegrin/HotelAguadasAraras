@@ -33,7 +33,7 @@ export function Gallery() {
                 onClick={() => setFilter(f.id)}
                 className="shrink-0 rounded-full border border-tinta/15 px-4 py-2.5 text-[0.95rem] text-tinta transition-colors hover:border-tinta aria-pressed:border-mata aria-pressed:bg-mata aria-pressed:text-cal"
               >
-                {f.label} <span className="tabular-nums opacity-60">{f.count}</span>
+                {f.label} <span className="tabular-nums opacity-75">{f.count}</span>
               </button>
             ))}
           </div>

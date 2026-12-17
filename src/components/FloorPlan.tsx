@@ -14,15 +14,13 @@ export const formatM = (n: number) => n.toFixed(2).replace('.', ',');
 export function FloorPlans({ spaces, highlight, onHover }: { spaces: EventSpace[]; highlight: string | null; onHover?: (id: string | null) => void }) {
   const rooms = spaces.filter((s) => s.dims && s.areaM2);
   const maxD = Math.max(...rooms.map((r) => r.dims!.d));
-  let x = PAD;
-  const layout = rooms.map((r) => {
-    const w = r.dims!.w * PX_PER_M;
+  const widths = rooms.map((r) => r.dims!.w * PX_PER_M);
+  const offsets = widths.map((_, i) => PAD + widths.slice(0, i).reduce((sum, w) => sum + w + GAP, 0));
+  const layout = rooms.map((r, i) => {
     const d = r.dims!.d * PX_PER_M;
-    const item = { r, x, y: PAD + (maxD * PX_PER_M - d), w, d };
-    x += w + GAP;
-    return item;
+    return { r, x: offsets[i], y: PAD + (maxD * PX_PER_M - d), w: widths[i], d };
   });
-  const width = x - GAP + PAD;
+  const width = offsets[offsets.length - 1] + widths[widths.length - 1] + PAD;
   const height = maxD * PX_PER_M + PAD * 2 + 30;
   const label = `Comparação de tamanho das salas, na mesma escala: ${rooms.map((r) => `${r.name}, ${r.areaM2} m²`).join('; ')}.`;
 

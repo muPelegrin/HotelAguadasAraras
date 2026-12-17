@@ -4,12 +4,13 @@ import { useEffect, useRef, useState } from 'react';
 import { BookingTrigger } from '@/components/BookingProvider';
 import { BookingForm } from '@/components/BookingForm';
 import { ButtonLink } from '@/components/Button';
+import { Picture, mediaSrc } from '@/components/Picture';
 import { useMotionPrefs } from '@/hooks/useMotionPrefs';
 import { useGsap } from '@/hooks/useGsap';
 import { canUseWebGL } from '@/three/support';
 import type { HeroDroplets } from '@/three/heroDroplets';
 
-const POSTER = '/media/hero-poster.webp';
+const STILL = 'hero-aereo';
 
 /** Espera o vídeo ter quadros; se não vier em 4 s, usa o pôster como fundo do 3D. */
 function mediaSource(video: HTMLVideoElement): Promise<HTMLVideoElement | HTMLImageElement> {
@@ -17,7 +18,7 @@ function mediaSource(video: HTMLVideoElement): Promise<HTMLVideoElement | HTMLIm
   return new Promise((resolve) => {
     const fallback = async () => {
       const img = new Image();
-      img.src = POSTER;
+      img.src = mediaSrc(STILL, 1280);
       try {
         await img.decode();
       } catch {
@@ -45,8 +46,11 @@ export function Hero() {
   const video = useRef<HTMLVideoElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const prefs = useMotionPrefs();
-  const [use3d, setUse3d] = useState(false);
+  // 3D: derivado (navegador pronto, sem modo leve, WebGL com GPU) e desligado de vez se o contexto falhar.
+  const [failed3d, setFailed3d] = useState(false);
+  const use3d = prefs.ready && !prefs.lite && !failed3d && canUseWebGL();
   const [ready, setReady] = useState(false);
+  const [playing, setPlaying] = useState(false);
 
   // Vídeo: só toca quando o visitante não pediu menos movimento e a conexão comporta.
   useEffect(() => {
@@ -62,9 +66,8 @@ export function Hero() {
     const src = window.innerWidth >= 900 ? '/media/hero-720.mp4' : '/media/hero-480.mp4';
     if (!v.currentSrc.endsWith(src)) v.src = src;
     v.play().catch(() => {
-      /* autoplay bloqueado: o pôster continua visível */
+      /* autoplay bloqueado: a foto parada continua visível */
     });
-    if (canUseWebGL()) setUse3d(true);
   }, [prefs.ready, prefs.lite]);
 
   // Gotas 3D carregadas sob demanda.
@@ -89,9 +92,9 @@ export function Hero() {
       const [{ mountHeroDroplets }, source] = await Promise.all([import('@/three/heroDroplets'), mediaSource(v)]);
       if (cancelled) return;
       try {
-        api = mountHeroDroplets(c, source, { compact: window.innerWidth < 768, envUrl: POSTER, onFail: () => setUse3d(false) });
+        api = mountHeroDroplets(c, source, { compact: window.innerWidth < 768, envUrl: mediaSrc(STILL, 960), onFail: () => setFailed3d(true) });
       } catch {
-        setUse3d(false);
+        setFailed3d(true);
         return;
       }
       onScroll();
@@ -130,16 +133,25 @@ export function Hero() {
   return (
     <section id="inicio" ref={root} aria-label="Apresentação" className="on-dark relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-mata text-white">
       <div ref={media} className="hero-media absolute inset-0 -z-10 will-change-transform">
+        {/* A foto parada (primeiro quadro do vídeo) é o LCP: srcset responsivo e prioridade alta. */}
+        <Picture
+          slug={STILL}
+          alt="Vista aérea da piscina do Hotel Água das Araras entre gramados e árvores"
+          sizes="100vw"
+          priority
+          className="absolute inset-0"
+          imgClassName="h-full w-full object-cover"
+        />
         <video
           ref={video}
-          poster={POSTER}
           muted
           playsInline
           loop
           preload="none"
           aria-hidden
           tabIndex={-1}
-          className="absolute inset-0 h-full w-full object-cover"
+          onPlaying={() => setPlaying(true)}
+          className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${playing ? 'opacity-100' : 'opacity-0'}`}
         />
         {use3d ? (
           <canvas

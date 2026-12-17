@@ -36,13 +36,17 @@ describe('media pipeline', () => {
     }
   });
 
+  it('offers the hero still and intermediate widths for sharper srcset choices', () => {
+    const manifest = loadManifest();
+    expect(manifest['hero-aereo'].widths).toEqual([480, 720, 960, 1280]);
+  });
+
   it('ships the brand files and the compressed hero video', () => {
     for (const f of [
       'public/brand/logo-branca.webp',
       'public/brand/logo-preta.webp',
       'public/media/hero-720.mp4',
       'public/media/hero-480.mp4',
-      'public/media/hero-poster.webp',
     ]) {
       expect(existsSync(join(root, f)), f).toBe(true);
     }

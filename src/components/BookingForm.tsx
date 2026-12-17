@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useId, useState, type FormEvent } from 'react';
+import { useId, useState, type FormEvent } from 'react';
+import { useHydrated } from '@/hooks/useMotionPrefs';
 import { addDays, buildOmnibeesUrl, MAX_CHILD_AGE, normalizeStay, toIso } from '@/lib/booking';
 import { buttonClass } from './Button';
 
@@ -23,20 +24,16 @@ const field =
  */
 export function BookingForm({ layout, initialAdults = 2, onSubmitted }: Props) {
   const id = useId();
-  const [today, setToday] = useState('');
-  const [checkIn, setCheckIn] = useState('');
-  const [checkOut, setCheckOut] = useState('');
+  // Datas dependem do relógio do visitante: só existem no navegador (o HTML é gerado no build).
+  const hydrated = useHydrated();
+  const today = hydrated ? toIso(new Date()) : '';
+  const [pickedIn, setCheckIn] = useState('');
+  const [pickedOut, setCheckOut] = useState('');
+  const checkIn = pickedIn || (today ? addDays(today, 1) : '');
+  const checkOut = pickedOut || (today ? addDays(today, 2) : '');
   const [adults, setAdults] = useState(initialAdults);
   const [ages, setAges] = useState<string[]>([]);
   const [promo, setPromo] = useState('');
-
-  // Datas dependem do relógio do visitante: definidas só no cliente (export estático).
-  useEffect(() => {
-    const t = toIso(new Date());
-    setToday(t);
-    setCheckIn((v) => v || addDays(t, 1));
-    setCheckOut((v) => v || addDays(t, 2));
-  }, []);
 
   const setChildren = (n: number) => setAges((prev) => Array.from({ length: n }, (_, i) => prev[i] ?? ''));
 

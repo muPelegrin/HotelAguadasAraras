@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { activePackages, formatRange, type Package } from '@/data/packages';
+import { activePackages, formatRange } from '@/data/packages';
+import { useHydrated } from '@/hooks/useMotionPrefs';
 import { HOTEL } from '@/data/hotel';
 import { BookingTrigger } from '@/components/BookingProvider';
 import { ExternalIcon } from '@/components/icons';
@@ -11,8 +11,8 @@ import { ExternalIcon } from '@/components/icons';
  * o site é estático, e um pacote vencido não pode continuar aparecendo.
  */
 export function PackagesBand() {
-  const [items, setItems] = useState<Package[]>([]);
-  useEffect(() => setItems(activePackages(new Date())), []);
+  const hydrated = useHydrated();
+  const items = hydrated ? activePackages(new Date()) : [];
   if (!items.length) return null;
 
   return (

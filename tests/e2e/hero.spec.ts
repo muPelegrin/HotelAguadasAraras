@@ -11,10 +11,14 @@ test('hero states the proposition with the official location', async ({ page }) 
   await expect(page.locator('#inicio')).toContainText('Paraguaçu Paulista');
 });
 
-test('hero video has a poster and plays muted inline', async ({ page }) => {
+test('hero paints the aerial photo first (eager, high priority) and the video plays muted inline', async ({ page }) => {
   await page.goto('/');
+  const photo = page.locator('#inicio img').first();
+  await expect(photo).toHaveAttribute('loading', 'eager');
+  await expect(photo).toHaveAttribute('fetchpriority', 'high');
+  await expect(page.locator('#inicio picture source[type="image/avif"]').first()).toHaveAttribute('srcset', /hero-aereo-480\.avif 480w/);
   const video = page.locator('#inicio video');
-  await expect(video).toHaveAttribute('poster', '/media/hero-poster.webp');
+  await expect(video).not.toHaveAttribute('poster', /.+/);
   expect(await video.evaluate((v: HTMLVideoElement) => v.muted && v.playsInline)).toBe(true);
 });
 

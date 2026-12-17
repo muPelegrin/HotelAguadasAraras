@@ -17,19 +17,20 @@ function PoolStage() {
   const panel = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const prefs = useMotionPrefs();
-  const [use3d, setUse3d] = useState(false);
+  const [near, setNear] = useState(false);
+  const [failed3d, setFailed3d] = useState(false);
+  const capable = prefs.ready && !prefs.lite && !failed3d && canUseWebGL();
+  const use3d = capable && near;
   const [ready, setReady] = useState(false);
-  const [touch, setTouch] = useState(false);
+  const touch = prefs.ready && window.matchMedia('(pointer: coarse)').matches;
 
   useEffect(() => {
-    if (!prefs.ready || prefs.lite) return;
-    setTouch(window.matchMedia('(pointer: coarse)').matches);
-    if (!canUseWebGL()) return;
+    if (!capable) return;
     // Só carrega o 3D quando a piscina está chegando à tela.
     const io = new IntersectionObserver(
       ([e]) => {
         if (e.isIntersecting) {
-          setUse3d(true);
+          setNear(true);
           io.disconnect();
         }
       },
@@ -37,7 +38,7 @@ function PoolStage() {
     );
     if (stage.current) io.observe(stage.current);
     return () => io.disconnect();
-  }, [prefs.ready, prefs.lite]);
+  }, [capable]);
 
   useEffect(() => {
     if (!use3d) return;
@@ -64,9 +65,9 @@ function PoolStage() {
       const [{ mountPoolRipples }] = await Promise.all([import('@/three/poolRipples'), img.decode().catch(() => undefined)]);
       if (cancelled) return;
       try {
-        api = mountPoolRipples(c, img, { compact: window.innerWidth < 768, onFail: () => setUse3d(false) });
+        api = mountPoolRipples(c, img, { compact: window.innerWidth < 768, onFail: () => setFailed3d(true) });
       } catch {
-        setUse3d(false);
+        setFailed3d(true);
         return;
       }
       requestAnimationFrame(() => setReady(true));
@@ -200,7 +201,7 @@ export function Leisure() {
           </article>
         </div>
 
-        <ul aria-label="Estrutura de lazer" className="no-scrollbar -mx-[var(--gutter)] mt-16 flex snap-x snap-mandatory gap-4 overflow-x-auto px-[var(--gutter)] pb-2 md:mx-0 md:grid md:snap-none md:grid-cols-12 md:gap-x-6 md:gap-y-14 md:overflow-visible md:px-0">
+        <ul aria-label="Estrutura de lazer" className="no-scrollbar -mx-[var(--gutter)] mt-16 flex snap-x snap-mandatory scroll-px-[var(--gutter)] gap-4 overflow-x-auto px-[var(--gutter)] pb-2 md:mx-0 md:grid md:snap-none md:grid-cols-12 md:gap-x-6 md:gap-y-14 md:overflow-visible md:px-0">
           {LEISURE.map((item, i) => {
             const layout = [
               'md:col-span-5',

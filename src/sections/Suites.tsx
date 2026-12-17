@@ -22,30 +22,24 @@ function Capacity({ n }: { n: number }) {
   );
 }
 
-/** Inclinação 3D sutil do quadro da foto conforme o cursor (CSS 3D). */
-function useTilt() {
-  const ref = useRef<HTMLDivElement>(null);
-  const onMove = (e: RPointerEvent<HTMLDivElement>) => {
-    if (e.pointerType !== 'mouse' || !ref.current) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const r = ref.current.getBoundingClientRect();
-    const x = (e.clientX - r.left) / r.width - 0.5;
-    const y = (e.clientY - r.top) / r.height - 0.5;
-    ref.current.style.setProperty('--ry', `${x * 4}deg`);
-    ref.current.style.setProperty('--rx', `${-y * 3}deg`);
-  };
-  const onLeave = () => {
-    ref.current?.style.setProperty('--ry', '0deg');
-    ref.current?.style.setProperty('--rx', '0deg');
-  };
-  return { ref, onPointerMove: onMove, onPointerLeave: onLeave };
-}
-
 export function Suites() {
   const [active, setActive] = useState(0);
   const [viewer, setViewer] = useState<number | null>(null);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
-  const tilt = useTilt();
+  // Inclinação 3D sutil do quadro da foto conforme o cursor (CSS 3D).
+  const tiltRef = useRef<HTMLDivElement>(null);
+  const onTiltMove = (e: RPointerEvent<HTMLDivElement>) => {
+    const el = tiltRef.current;
+    if (e.pointerType !== 'mouse' || !el) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const r = el.getBoundingClientRect();
+    el.style.setProperty('--ry', `${((e.clientX - r.left) / r.width - 0.5) * 4}deg`);
+    el.style.setProperty('--rx', `${-((e.clientY - r.top) / r.height - 0.5) * 3}deg`);
+  };
+  const onTiltLeave = () => {
+    tiltRef.current?.style.setProperty('--ry', '0deg');
+    tiltRef.current?.style.setProperty('--rx', '0deg');
+  };
   const suite = SUITES[active];
 
   const select = (i: number) => {
@@ -133,7 +127,7 @@ export function Suites() {
             aria-labelledby={`tab-${suite.id}`}
             className="suite-panel grid gap-8 lg:col-span-8 xl:grid-cols-[1.35fr_1fr]"
           >
-            <div ref={tilt.ref} onPointerMove={tilt.onPointerMove} onPointerLeave={tilt.onPointerLeave} className="tilt">
+            <div ref={tiltRef} onPointerMove={onTiltMove} onPointerLeave={onTiltLeave} className="tilt">
               <Carousel slides={suite.photos} label={`Fotos da ${suite.name}`} sizes="(min-width: 1280px) 40vw, (min-width: 1024px) 60vw, 100vw" onExpand={setViewer} />
             </div>
             <div>

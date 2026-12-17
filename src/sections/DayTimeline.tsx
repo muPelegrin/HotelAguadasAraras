@@ -83,7 +83,7 @@ export function DayTimeline() {
         ref={track}
         data-testid="day-timeline-track"
         aria-label="Um dia no Água das Araras, em fotos com o horário em que foram feitas"
-        className="day-track no-scrollbar flex snap-x snap-mandatory gap-6 overflow-x-auto px-[var(--gutter)] py-16 md:min-h-[100svh] md:items-center md:gap-12 md:py-0"
+        className="day-track no-scrollbar flex snap-x snap-mandatory scroll-px-[var(--gutter)] gap-6 overflow-x-auto px-[var(--gutter)] py-16 md:min-h-[100svh] md:items-center md:gap-12 md:py-0"
       >
         <li className="w-[78vw] shrink-0 snap-start self-center md:w-[34vw] md:max-w-[520px]">
           <h2 className="text-step-4">Um dia no Água das Araras</h2>
