@@ -54,12 +54,12 @@ Folhas de quadros: [movimento-por-secao.jpg](movimento-por-secao.jpg) · compara
 | Verificação | Resultado |
 |---|---|
 | Unitários (Vitest) | 67 aprovados (eram 45) |
-| Ponta a ponta (Playwright: desktop 1440, tablet 768 e celular Pixel 7) | 130 aprovados, 11 ignorados por serem exclusivos de outro formato; quatro rodadas completas seguidas verdes |
+| Ponta a ponta (Playwright: desktop 1440, tablet 768 e celular Pixel 7) | 132 aprovados, 12 ignorados por serem exclusivos de outro formato; rodadas completas seguidas verdes |
 | TypeScript e ESLint | sem erros |
 | Lighthouse móvel (3 rodadas) | Desempenho 87–89 · Acessibilidade 100 · Boas práticas 100 · SEO 100 · CLS 0 (0,001 numa rodada) · TBT 90–170 ms · LCP 3,8 s |
 | Console | sem erros em 375, 768, 1024, 1440, 1920 e 2560 px |
 
-Novos testes cobrem, entre outros: a janela da primeira rolagem; o título palavra por palavra mantendo o texto acessível; cada seção terminando com as fotos abertas; o cartão dos ofurôs no palco fixado e no celular; a virada das suítes; o leque e as plantas; a profundidade da trilha; as luzes do final com e sem movimento reduzido; a arara em cada estação, sem cobrir CTAs e títulos, atrás das fotos, com um único SVG, sem canvas, parando quando escondida e parada com movimento reduzido; o redimensionamento de 1440 para 800 px no meio da página.
+Novos testes cobrem, entre outros: a janela da primeira rolagem; o título palavra por palavra mantendo o texto acessível; cada seção terminando com as fotos abertas; o cartão dos ofurôs no palco fixado e no celular; a virada das suítes; o leque e as plantas; a profundidade da trilha; as luzes do final com e sem movimento reduzido; a arara em cada estação, sem cobrir CTAs e títulos, atrás das fotos, com um único SVG, sem canvas, parando quando escondida e parada com movimento reduzido; o redimensionamento de 1440 para 800 px no meio da página; e o laço da arara descansando quando ela está parada atrás de uma foto.
 
 ## Skills e ferramentas usadas
 
@@ -67,6 +67,14 @@ Novos testes cobrem, entre outros: a janela da primeira rolagem; o título palav
 - **frontend-design:** contenção (uma técnica por seção, ousadia concentrada no topo e na arara), sem entradas genéricas repetidas.
 - **meshy-3d-agent:** CLI oficial 0.4.0, login pelo navegador, saldo, tabela de preços e modelos atuais (`meshy-7.5`). Bloqueado pelo plano gratuito da conta.
 - **Ferramentas de build fora do projeto:** vtracer (vetorização), svgo (otimização do SVG) e Lighthouse 12.
+
+## Revisão final
+
+Feita por mim mesmo, a mesma sessão que implementou (sem revisor independente, que seria mais forte). Ela encontrou e corrigiu, com teste antes: o laço de quadros da arara rodava sem parar nas estações em que ela fica atrás de uma foto, mesmo com a página parada. Itens menores registrados, sem correção:
+- um temporizador interno do topo não é cancelado ao desmontar (inofensivo);
+- ao redimensionar para a largura de celular com a arara na piscina ou em "Um dia", ela só recua ao sair da estação;
+- a origem do círculo do Day Use, as velocidades das colunas da grade e a escala da janela do topo usam a geometria do momento da montagem até a próxima montagem;
+- as linhas do rosto da arara vetorial são um pouco mais grossas que no logo.
 
 ## Limitações
 
