@@ -1,10 +1,9 @@
 import { BookingProvider } from '@/components/BookingProvider';
 import { Header } from '@/components/Header';
 import { ScrollProgress } from '@/components/ScrollProgress';
+import { ScrollManager } from '@/components/ScrollManager';
 import { WhatsAppFab } from '@/components/WhatsAppFab';
 import { MobileBookBar } from '@/components/MobileBookBar';
-import { ScrollManager } from '@/components/ScrollManager';
-import { NAV } from '@/data/nav';
 import { Hero } from '@/sections/Hero';
 import { PackagesBand } from '@/sections/PackagesBand';
 import { About } from '@/sections/About';
@@ -14,7 +13,16 @@ import { DayUse } from '@/sections/DayUse';
 import { Dining } from '@/sections/Dining';
 import { Events } from '@/sections/Events';
 import { Gallery } from '@/sections/Gallery';
+import { Reputation } from '@/sections/Reputation';
+import { Tourism } from '@/sections/Tourism';
+import { Location } from '@/sections/Location';
+import { FinalCta } from '@/sections/FinalCta';
+import { Footer } from '@/sections/Footer';
 
+/**
+ * Narrativa "Um dia sob as árvores": chegada (hero), o hotel, a água, onde dormir, o dia avulso,
+ * a mesa, os eventos, o dia em fotos, o que dizem, a cidade, como chegar e o convite final.
+ */
 export default function Home() {
   return (
     <BookingProvider>
@@ -34,10 +42,12 @@ export default function Home() {
         <Dining />
         <Events />
         <Gallery />
-        {NAV.filter((n) => !['#hotel', '#lazer', '#suites', '#day-use', '#gastronomia', '#eventos', '#galeria'].includes(n.href)).map((n) => (
-          <section key={n.href} id={n.href.slice(1)} className="min-h-screen" />
-        ))}
+        <Reputation />
+        <Tourism />
+        <Location />
+        <FinalCta />
       </main>
+      <Footer />
       <MobileBookBar />
       <WhatsAppFab />
     </BookingProvider>

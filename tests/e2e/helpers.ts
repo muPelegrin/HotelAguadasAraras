@@ -2,7 +2,7 @@ import type { Page, BrowserContext } from '@playwright/test';
 
 /** Intercepta destinos externos para que os testes não dependam da rede e possamos inspecionar a URL. */
 export async function stubExternal(context: BrowserContext) {
-  await context.route(/^https:\/\/(book\.omnibees\.com|vendas\.aguadasararas\.com\.br|wa\.me|www\.google\.com\/maps(?!\?q=)|waze\.com|www\.tripadvisor\.com\.br|www\.booking\.com|www\.instagram\.com|www\.facebook\.com|www\.aguadasararas\.com\.br)\//, (route) =>
+  await context.route(/^https:\/\/(book\.omnibees\.com|vendas\.aguadasararas\.com\.br|wa\.me|www\.google\.com\/maps|waze\.com|www\.tripadvisor\.com\.br|www\.booking\.com|www\.instagram\.com|www\.facebook\.com|www\.aguadasararas\.com\.br)[/?]/, (route) =>
     route.fulfill({ status: 200, contentType: 'text/html', body: '<html><body>stub</body></html>' }),
   );
 }
