@@ -426,3 +426,27 @@ html[data-modal='open'] {
     animation: none;
   }
 }
+
+/* ——— Arara da marca: camada fixa que espia pela borda direita ——— */
+.mascot-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  overflow: clip;
+  pointer-events: none;
+}
+.mascot-bird {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 360px;
+  transform: translate3d(110vw, 0, 0);
+  transform-origin: 62% 86%;
+  will-change: transform;
+  filter: drop-shadow(-8px 12px 18px rgb(6 20 15 / 0.28));
+}
+.mascot-svg svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}

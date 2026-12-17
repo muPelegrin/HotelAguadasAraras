@@ -44,6 +44,15 @@ describe('stations', () => {
     expect(STATIONS.filter((s) => s.mobile).map((s) => s.id)).toEqual(['hero', 'final']);
   });
 
+  it('on phones the hero and final stations sit higher, over the photo, clear of the text', () => {
+    const phone = { w: 390, h: 844 };
+    for (const id of ['hero', 'final'] as const) {
+      const s = STATIONS.find((x) => x.id === id)!;
+      expect(poseFor('reveal', s, phone).y).toBeLessThan(0.3);
+      expect(poseFor('reveal', s, vp).y).toBe(s.y);
+    }
+  });
+
   it('every station has an anchor and stays in the upper two thirds', () => {
     for (const s of STATIONS) {
       expect(s.anchor.length).toBeGreaterThan(0);

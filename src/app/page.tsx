@@ -18,6 +18,7 @@ import { Tourism } from '@/sections/Tourism';
 import { Location } from '@/sections/Location';
 import { FinalCta } from '@/sections/FinalCta';
 import { Footer } from '@/sections/Footer';
+import { Mascot } from '@/mascot/Mascot';
 
 /**
  * Narrativa "Um dia sob as árvores": chegada (hero), o hotel, a água, onde dormir, o dia avulso,
@@ -48,6 +49,7 @@ export default function Home() {
         <FinalCta />
       </main>
       <Footer />
+      <Mascot />
       <MobileBookBar />
       <WhatsAppFab />
     </BookingProvider>

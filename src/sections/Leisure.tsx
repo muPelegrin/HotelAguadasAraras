@@ -145,6 +145,7 @@ function PoolStage() {
       <figure
         ref={ofuro}
         data-testid="pool-ofuro-card"
+        data-mascot-behind="lazer"
         className="pointer-events-none absolute right-[var(--gutter)] top-[calc(var(--header-h)+1.25rem)] w-[44vw] overflow-hidden rounded-[var(--radius-photo)] bg-mata text-white shadow-[var(--shadow-float)] md:bottom-[max(6.5rem,12vh)] md:right-[max(var(--gutter),calc((100%-1800px)/2))] md:top-auto md:w-[clamp(220px,22vw,340px)]"
       >
         <Picture slug={OFUROS.photos[0].slug} alt={OFUROS.photos[0].alt} sizes="(min-width: 768px) 22vw, 80vw" imgClassName="aspect-[4/3] h-auto w-full object-cover" />

@@ -36,7 +36,7 @@ export function WhatsAppFab() {
   ];
 
   return (
-    <div ref={root} className="fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom))] right-4 z-[45] md:bottom-6 md:right-6">
+    <div ref={root} data-mascot-avoid className="fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom))] right-4 z-[45] md:bottom-6 md:right-6">
       <div
         id={id}
         hidden={!open}

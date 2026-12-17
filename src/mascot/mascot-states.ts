@@ -25,6 +25,8 @@ export type Station = {
   /** Seletor do elemento que liga e desliga a estação. */
   anchor: string;
   y: number;
+  /** Altura no celular (a área livre da foto fica acima do texto). */
+  yPhone?: number;
   visible: number;
   scale: number;
   /** Aparece também no celular. */
@@ -36,8 +38,9 @@ export type Station = {
 export const MAX_VISIBLE = 0.55;
 
 export function poseFor(state: MascotState, station: Station, viewport: { w: number; h: number }): Pose {
-  const scale = viewport.w < 768 ? station.scale * 0.62 : station.scale;
-  const base = { y: station.y, scale, yaw: 0, pitch: 0, tilt: 0 };
+  const phone = viewport.w < 768;
+  const scale = phone ? station.scale * 0.62 : station.scale;
+  const base = { y: phone ? (station.yPhone ?? station.y) : station.y, scale, yaw: 0, pitch: 0, tilt: 0 };
   const shown = Math.min(MAX_VISIBLE, station.visible);
   switch (state) {
     case 'hidden':

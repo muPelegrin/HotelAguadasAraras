@@ -116,13 +116,13 @@ export function DayTimeline() {
           <li
             key={s.slug}
             data-timeline-item
-            data-station={i === 4 ? 'dia' : undefined}
+            data-station={i === 5 ? 'dia' : undefined}
             className={`w-[78vw] shrink-0 snap-start ${FRAMES[i % FRAMES.length].width} ${i % 2 ? 'md:self-end md:pb-[8vh]' : 'md:self-start md:pt-[12vh]'}`}
           >
             <p className="font-display text-[clamp(2.6rem,5vw,4.6rem)] leading-none tabular-nums">
               <time className="inline-block">{s.time}</time>
             </p>
-            <div className="mt-4 overflow-hidden rounded-[var(--radius-photo)]">
+            <div data-mascot-behind={i === 5 ? 'dia' : undefined} className="mt-4 overflow-hidden rounded-[var(--radius-photo)]">
               <Picture
                 slug={s.slug}
                 alt={s.alt}

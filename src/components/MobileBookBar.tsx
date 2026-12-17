@@ -16,6 +16,7 @@ export function MobileBookBar() {
   }, []);
   return (
     <div
+      data-mascot-avoid
       className={`fixed inset-x-0 bottom-0 z-40 border-t border-tinta/10 bg-cal/95 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 backdrop-blur-md transition-transform duration-500 ease-[var(--ease-water)] md:hidden ${
         visible ? 'translate-y-0' : 'translate-y-full'
       }`}
