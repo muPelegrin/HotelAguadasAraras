@@ -22,6 +22,26 @@ test('hero paints the aerial photo first (eager, high priority) and the video pl
   expect(await video.evaluate((v: HTMLVideoElement) => v.muted && v.playsInline)).toBe(true);
 });
 
+test('the hero video starts loading from the HTML, before the JavaScript bundles run', async ({ page }) => {
+  await page.route('**/_next/static/chunks/**', (r) => r.abort());
+  await page.goto('/');
+  await expect(page.locator('#inicio video')).toHaveAttribute('src', /\/media\/hero-(480|720)\.mp4$/);
+});
+
+test('data saver keeps the hero video from downloading', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(Navigator.prototype, 'connection', { configurable: true, get: () => ({ saveData: true, effectiveType: '4g' }) });
+  });
+  const videoRequests: string[] = [];
+  page.on('request', (r) => {
+    if (/\/media\/hero-\d+\.mp4/.test(r.url())) videoRequests.push(r.url());
+  });
+  await page.goto('/');
+  await page.waitForTimeout(1200);
+  await expect(page.locator('#inicio video')).not.toHaveAttribute('src', /.+/);
+  expect(videoRequests).toEqual([]);
+});
+
 test('reduced motion keeps the hero still', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');

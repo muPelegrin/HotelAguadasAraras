@@ -44,7 +44,9 @@ test('forced WebGL pool reacts to the pointer without errors', async ({ page }) 
   const errors = collectErrors(page);
   await page.goto('/?3d=force');
   const pool = page.getByTestId('pool');
-  await pool.scrollIntoViewIfNeeded();
+  // Rolagem direta: a seção é fixada pelo GSAP e, com WebGL por software sob carga, nunca fica "estável"
+  // para o scrollIntoViewIfNeeded do Playwright.
+  await pool.evaluate((el) => el.scrollIntoView({ block: 'center' }));
   await expect(pool.locator('canvas[data-ready="true"]')).toHaveCount(1, { timeout: 15_000 });
   const box = (await pool.boundingBox())!;
   await page.mouse.move(box.x + box.width * 0.3, box.y + box.height * 0.5);

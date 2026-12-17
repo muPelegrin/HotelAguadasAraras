@@ -91,6 +91,7 @@ Os pacotes (`src/data/packages.ts`) somem sozinhos depois da data final, pelo re
 ## 3D, movimento e desempenho
 
 - As gotas do hero e a lâmina d'água da piscina usam Three.js, carregado só quando necessário. Ficam desligadas sem GPU (renderização por software), com `prefers-reduced-motion`, em economia de dados, em conexão 2G/3G ou em aparelhos modestos. Nesses casos aparecem as fotos.
+- O vídeo aéreo do hero segue a mesma regra. Quando pode tocar, um script inline começa o download já durante a leitura do HTML, sem esperar o JavaScript da página. A regra fica num só lugar: `isLiteEnvironment` em `src/hooks/useMotionPrefs.ts`.
 - `?3d=force` força o 3D e `?3d=off` desliga (para depuração e testes).
 - As animações de rolagem (GSAP/ScrollTrigger) são montadas quando o navegador fica ocioso.
 

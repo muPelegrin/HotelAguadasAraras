@@ -5,12 +5,22 @@ import { BookingTrigger } from '@/components/BookingProvider';
 import { BookingForm } from '@/components/BookingForm';
 import { ButtonLink } from '@/components/Button';
 import { Picture, mediaSrc } from '@/components/Picture';
-import { useMotionPrefs } from '@/hooks/useMotionPrefs';
+import { isLiteEnvironment, useMotionPrefs } from '@/hooks/useMotionPrefs';
 import { useGsap } from '@/hooks/useGsap';
 import { canUseWebGL } from '@/three/support';
 import type { HeroDroplets } from '@/three/heroDroplets';
 
 const STILL = 'hero-aereo';
+
+/** Vídeo aéreo: 720p em telas a partir de 900 px, 480p abaixo. */
+const VIDEO = { wide: '/media/hero-720.mp4', narrow: '/media/hero-480.mp4', breakpoint: 900 };
+
+/**
+ * Script inline logo depois do <video>: se o ambiente não for leve, o download começa durante a leitura
+ * do HTML, sem esperar o JavaScript da página (o primeiro quadro do vídeo é o LCP medido no celular).
+ * O efeito do componente assume depois, sem baixar de novo.
+ */
+const EARLY_VIDEO = `(function(v){try{if(!v||(${isLiteEnvironment.toString()})(window))return;v.muted=true;v.addEventListener('playing',function(){v.setAttribute('data-playing','')},{once:true});v.src=innerWidth>=${VIDEO.breakpoint}?'${VIDEO.wide}':'${VIDEO.narrow}';var p=v.play();if(p)p.catch(function(){})}catch(e){}})(document.currentScript&&document.currentScript.previousElementSibling)`;
 
 /** Espera o vídeo ter quadros; se não vier em 4 s, usa o pôster como fundo do 3D. */
 function mediaSource(video: HTMLVideoElement): Promise<HTMLVideoElement | HTMLImageElement> {
@@ -50,7 +60,6 @@ export function Hero() {
   const [failed3d, setFailed3d] = useState(false);
   const use3d = prefs.ready && !prefs.lite && !failed3d && canUseWebGL();
   const [ready, setReady] = useState(false);
-  const [playing, setPlaying] = useState(false);
 
   // Vídeo: só toca quando o visitante não pediu menos movimento e a conexão comporta.
   useEffect(() => {
@@ -63,11 +72,17 @@ export function Hero() {
       v.pause();
       return;
     }
-    const src = window.innerWidth >= 900 ? '/media/hero-720.mp4' : '/media/hero-480.mp4';
-    if (!v.currentSrc.endsWith(src)) v.src = src;
+    // O vídeo só aparece (data-playing) quando há quadros tocando; até lá fica a foto parada.
+    const mark = () => v.setAttribute('data-playing', '');
+    if (!v.paused && v.readyState > 2) mark();
+    else v.addEventListener('playing', mark, { once: true });
+    const src = window.innerWidth >= VIDEO.breakpoint ? VIDEO.wide : VIDEO.narrow;
+    // O script inline pode já ter definido a fonte: não reinicia o download.
+    if (!v.getAttribute('src')) v.src = src;
     v.play().catch(() => {
       /* autoplay bloqueado: a foto parada continua visível */
     });
+    return () => v.removeEventListener('playing', mark);
   }, [prefs.ready, prefs.lite]);
 
   // Gotas 3D carregadas sob demanda.
@@ -150,9 +165,11 @@ export function Hero() {
           preload="none"
           aria-hidden
           tabIndex={-1}
-          onPlaying={() => setPlaying(true)}
-          className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${playing ? 'opacity-100' : 'opacity-0'}`}
+          // src e data-playing podem ser definidos pelo script inline antes da hidratação.
+          suppressHydrationWarning
+          className="absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-700 data-playing:opacity-100"
         />
+        <script suppressHydrationWarning dangerouslySetInnerHTML={{ __html: EARLY_VIDEO }} />
         {use3d ? (
           <canvas
             ref={canvas}
