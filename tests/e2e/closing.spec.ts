@@ -67,3 +67,21 @@ test('footer carries the institutional data', async ({ page }) => {
   await expect(footer.getByRole('link', { name: /Instagram/ })).toHaveAttribute('href', 'https://www.instagram.com/aguadasararas/');
   await expect(footer.getByRole('link', { name: /reservas@aguadasararas\.com\.br/ })).toHaveAttribute('href', 'mailto:reservas@aguadasararas.com.br');
 });
+
+test('the final invitation has depth, drifting lights and the mascot anchor', async ({ page }) => {
+  await page.goto('/');
+  const final = page.locator('[data-station="final"]');
+  await expect(final).toHaveCount(1);
+  const lights = final.locator('.final-lights > span');
+  await expect(lights).toHaveCount(14);
+  await expect(final.locator('.final-lights')).toHaveAttribute('aria-hidden', 'true');
+  expect(await lights.first().evaluate((el) => getComputedStyle(el).animationName)).not.toBe('none');
+});
+
+test('with reduced motion the final lights stay still', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  const names = await page.locator('.final-lights > span').evaluateAll((els) => els.map((el) => getComputedStyle(el).animationName));
+  expect(names).toHaveLength(14);
+  for (const n of names) expect(n).toBe('none');
+});

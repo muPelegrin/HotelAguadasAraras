@@ -398,3 +398,31 @@ html[data-modal='open'] {
     animation: none;
   }
 }
+
+/* ——— Convite final: luzes da piscina derivando devagar ——— */
+.final-lights > span {
+  position: absolute;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgb(245 195 48 / 0.95) 0%, rgb(245 195 48 / 0.35) 45%, rgb(245 195 48 / 0) 72%);
+  filter: blur(1px);
+  opacity: 0.55;
+  animation: final-drift 12s ease-in-out infinite alternate;
+}
+@keyframes final-drift {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 0.75;
+  }
+  100% {
+    transform: translate3d(14px, -48px, 0) scale(1.25);
+    opacity: 0.35;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .final-lights > span {
+    animation: none;
+  }
+}
