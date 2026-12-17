@@ -72,7 +72,7 @@ Legenda de status:
 | Suíte Piscina Família | até 5 | "Com localização privilegiada a poucos passos da área de piscina e ofurôs, acomoda famílias maiores com conforto." | 4 | Confirmado (oficial) |
 | Suíte Standard Triplo | até 3 | "A combinação perfeita entre funcionalidade e descanso para grupos de amigos ou casais com um filho." | 4 | Confirmado (oficial) |
 
-Observação: as fotos oficiais das suítes têm apenas 640×426 px. São exibidas em tamanho compatível (sem ampliação excessiva). Recomenda-se ao hotel fornecer originais em alta resolução.
+Observação: as fotos das suítes no site oficial têm apenas 640×426 px. O motor de reservas oficial (Omnibees, `media.omnibees.com/Images/5501/RoomTypes/`) publica as mesmas fotos em até 1000×667 px. Com o uso liberado pelo hotel em 17/12/2026, 11 das 16 fotos foram trocadas pela versão de 1000 px, depois de comparação visual confirmar que são as mesmas imagens. As outras 5 (banheiros e armários) são cortes horizontais de fotos verticais de 667 px de largura, sem ganho de resolução. Fotos maiores ainda dependem dos originais do hotel. A Omnibees também lista uma "Suíte Standard Piscina Triplo", ausente do site oficial; ela não foi acrescentada.
 
 ### Day Use
 
@@ -173,5 +173,5 @@ Os pacotes vigentes vencem em 03/01/2027. No site novo, cada pacote tem data de 
 3. Perfil canônico do Facebook (`/AguaDasArarasHotel` ou `/aguadasararas`).
 4. Condições para hospedagem com pets (porte, taxa, áreas permitidas).
 5. Situação atual da Maria Fumaça (somente visitação ou passeios).
-6. Fotos em alta resolução das suítes (as atuais têm 640 px) e fotos dos atrativos turísticos.
+6. Originais em alta resolução das suítes (hoje até 1000 px, vindas do motor de reservas) e fotos dos atrativos turísticos.
 7. Horários do restaurante (não publicados; o site não os inventa).

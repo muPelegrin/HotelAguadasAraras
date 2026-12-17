@@ -36,6 +36,15 @@ describe('media pipeline', () => {
     }
   });
 
+  it('uses the 1000 px suite photos from the official booking engine where the same shot exists', () => {
+    const manifest = loadManifest();
+    const upgraded = ['deluxe-1', 'deluxe-2', 'deluxe-3', 'deluxe-4', 'duplo-1', 'duplo-2', 'familia-1', 'familia-2', 'familia-3', 'triplo-1', 'triplo-2'];
+    for (const s of upgraded) {
+      expect(manifest[`suite-${s}`], `suite-${s}`).toMatchObject({ w: 1000, h: 667 });
+      expect(manifest[`suite-${s}`].widths, `suite-${s}`).toEqual([480, 720, 960, 1000]);
+    }
+  });
+
   it('offers the hero still and intermediate widths for sharper srcset choices', () => {
     const manifest = loadManifest();
     expect(manifest['hero-aereo'].widths).toEqual([480, 720, 960, 1280]);

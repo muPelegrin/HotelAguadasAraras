@@ -102,5 +102,5 @@ Os pacotes (`src/data/packages.ts`) somem sozinhos depois da data final, pelo re
 3. Perfil oficial do Facebook (`/AguaDasArarasHotel` ou `/aguadasararas`).
 4. Condições para hospedagem com pets.
 5. Situação da Maria Fumaça (só visitação ou passeios).
-6. Fotos das suítes em alta resolução (as atuais têm 640 px) e fotos dos atrativos turísticos.
+6. Originais das suítes em alta resolução (as atuais têm até 1000 px, vindas do motor de reservas) e fotos dos atrativos turísticos.
 7. Horários do restaurante, se quiser exibi-los.
