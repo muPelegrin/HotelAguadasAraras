@@ -61,3 +61,16 @@ describe('media pipeline', () => {
     }
   });
 });
+
+describe('mascot (vector macaw from the official logo)', () => {
+  const svgPath = join(root, 'public', 'mascot', 'arara.svg');
+
+  it('ships a light, animatable SVG with the named parts the component drives', () => {
+    expect(existsSync(svgPath)).toBe(true);
+    const svg = readFileSync(svgPath, 'utf8');
+    expect(svg.length).toBeLessThan(60 * 1024);
+    expect(svg).toContain('viewBox="0 0 1048 1048"');
+    for (const id of ['arara-corpo', 'arara-asa', 'arara-olho', 'arara-pupila', 'arara-palpebra']) expect(svg).toContain(`id="${id}"`);
+    expect(svg).not.toMatch(/<text|<image|<script/);
+  });
+});
