@@ -76,7 +76,7 @@ export function Lightbox({ items, index, label, onClose, onIndex }: Props) {
       variant="media"
       className="on-dark"
     >
-      {item ? (
+      {open && item ? (
         <div className="flex h-full flex-col">
           <div className="flex items-center justify-between gap-4 px-4 py-3 sm:px-6">
             <p className="text-[0.9rem] tabular-nums text-white/75" aria-live="polite">

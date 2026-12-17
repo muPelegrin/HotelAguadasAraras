@@ -13,6 +13,7 @@ import { Suites } from '@/sections/Suites';
 import { DayUse } from '@/sections/DayUse';
 import { Dining } from '@/sections/Dining';
 import { Events } from '@/sections/Events';
+import { Gallery } from '@/sections/Gallery';
 
 export default function Home() {
   return (
@@ -32,7 +33,8 @@ export default function Home() {
         <DayUse />
         <Dining />
         <Events />
-        {NAV.filter((n) => !['#hotel', '#lazer', '#suites', '#day-use', '#gastronomia', '#eventos'].includes(n.href)).map((n) => (
+        <Gallery />
+        {NAV.filter((n) => !['#hotel', '#lazer', '#suites', '#day-use', '#gastronomia', '#eventos', '#galeria'].includes(n.href)).map((n) => (
           <section key={n.href} id={n.href.slice(1)} className="min-h-screen" />
         ))}
       </main>

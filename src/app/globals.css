@@ -363,3 +363,31 @@ html[data-modal='open'] {
   margin-inline: 22px;
   border-top: 2px dashed rgb(20 33 28 / 0.18);
 }
+
+/* ——— Galeria ——— */
+.day-timeline {
+  color: var(--color-cal);
+}
+.day-timeline[data-animated='true'][data-ink='dark'] {
+  color: var(--color-tinta);
+}
+.day-timeline[data-animated='true'] .day-track {
+  overflow: visible;
+  width: max-content;
+  scroll-snap-type: none;
+}
+.gallery-grid > li {
+  animation: grid-in 0.7s var(--ease-water) both;
+  animation-delay: calc(min(var(--i), 12) * 0.03s);
+}
+@keyframes grid-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gallery-grid > li {
+    animation: none;
+  }
+}
