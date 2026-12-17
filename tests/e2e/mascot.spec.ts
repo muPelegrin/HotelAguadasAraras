@@ -138,3 +138,16 @@ test('on phones it appears only in the hero and the final invitation', async ({ 
   await page.waitForTimeout(1500);
   await assertClearOfCalls(page);
 });
+
+test('behind a photo, the frame loop rests once the page stops moving', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'no celular a arara aparece só no topo e no final');
+  await page.goto('/');
+  await goTo(page, '[data-station="lazer"]', 'start');
+  await page.evaluate(() => window.scrollBy({ top: innerHeight * 0.8, behavior: 'instant' }));
+  await expect.poll(() => mascot(page).getAttribute('data-mascot-station')).toBe('lazer');
+  await page.waitForTimeout(2500);
+  const a = Number(await mascot(page).getAttribute('data-frames'));
+  await page.waitForTimeout(1500);
+  // Parada, só as piscadas acordam o laço (poucos quadros); antes, ele rodava a cada quadro (~90 em 1,5 s).
+  expect(Number(await mascot(page).getAttribute('data-frames')) - a).toBeLessThan(40);
+});

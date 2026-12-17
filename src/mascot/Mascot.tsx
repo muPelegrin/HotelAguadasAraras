@@ -50,6 +50,7 @@ export function Mascot() {
     let cursor: Point | null = null;
     let gazeUntil = 0;
     let lastPointer = 0;
+    let lastScroll = 0;
     let sleep: number | undefined;
     let disposed = false;
     const cleanups: (() => void)[] = [];
@@ -149,7 +150,13 @@ export function Mascot() {
       const t = (time - t0) / 1000;
       const now = performance.now();
       const busy =
-        !c.settled() || c.blinkAt(t) > 0 || t - flutterAt < 0.9 || now - lastPointer < 600 || now < gazeUntil || (c.station.behind && c.state !== 'retreat');
+        !c.settled() ||
+        c.blinkAt(t) > 0 ||
+        t - flutterAt < 0.9 ||
+        now - lastPointer < 600 ||
+        now < gazeUntil ||
+        // Atrás de uma foto: acompanha a foto enquanto ela se move (rolagem e o scrub suavizado depois dela).
+        (Boolean(c.station.behind) && c.state !== 'retreat' && now - lastScroll < 1300);
       if (busy) {
         raf = requestAnimationFrame(frame);
         return;
@@ -263,6 +270,7 @@ export function Mascot() {
 
       let lastY = window.scrollY;
       const onScroll = () => {
+        lastScroll = performance.now();
         checkDia();
         if (!fine) {
           // Toque: a arara olha na direção da rolagem por um instante.
