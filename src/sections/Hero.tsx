@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { BookingTrigger } from '@/components/BookingProvider';
 import { BookingForm } from '@/components/BookingForm';
 import { ButtonLink } from '@/components/Button';
@@ -8,9 +8,13 @@ import { Picture, mediaSrc } from '@/components/Picture';
 import { isLiteEnvironment, useMotionPrefs } from '@/hooks/useMotionPrefs';
 import { useGsap } from '@/hooks/useGsap';
 import { canUseWebGL } from '@/three/support';
+import { clipFor, MQ } from '@/motion/motion-config';
 import type { HeroDroplets } from '@/three/heroDroplets';
 
 const STILL = 'hero-aereo';
+
+/** O título, linha a linha e palavra a palavra: cada palavra entra com o próprio atraso (CSS, fora do caminho do LCP). */
+const TITLE = [['Seu', 'refúgio'], ['em', 'meio', 'à', 'natureza.']];
 
 /** Vídeo aéreo: 720p em telas a partir de 900 px, 480p abaixo. */
 const VIDEO = { wide: '/media/hero-720.mp4', narrow: '/media/hero-480.mp4', breakpoint: 900 };
@@ -50,7 +54,9 @@ function mediaSource(video: HTMLVideoElement): Promise<HTMLVideoElement | HTMLIm
 
 export function Hero() {
   const root = useRef<HTMLElement>(null);
+  const frame = useRef<HTMLDivElement>(null);
   const media = useRef<HTMLDivElement>(null);
+  const coords = useRef<HTMLParagraphElement>(null);
   const content = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
@@ -127,12 +133,20 @@ export function Hero() {
     };
   }, [use3d]);
 
-  // Parallax: o fundo desce mais devagar que o texto; o texto se afasta e esmaece.
+  // Camadas em velocidades distintas: a foto desce devagar, as gotas têm profundidade própria (setScroll),
+  // o texto sobe mais rápido e as coordenadas mais ainda. A primeira rolagem recolhe a mídia numa janela
+  // arredondada, a mesma forma de onde ela se abriu na chegada.
   useGsap(root, ({ gsap }) => {
     const trigger = { trigger: root.current, start: 'top top', end: 'bottom top', scrub: true };
     gsap.to(media.current, { yPercent: 14, scale: 1.06, ease: 'none', scrollTrigger: trigger });
     gsap.to(content.current, { yPercent: -22, opacity: 0.1, ease: 'none', scrollTrigger: { ...trigger, end: '75% top' } });
     gsap.to(bar.current, { yPercent: -40, opacity: 0, ease: 'none', scrollTrigger: { ...trigger, end: '45% top' } });
+    gsap.to(coords.current, { yPercent: -140, opacity: 0, ease: 'none', scrollTrigger: { ...trigger, end: '50% top' } });
+    const fold = { trigger: root.current, start: 'top top', end: '60% top', scrub: 0.4 };
+    gsap.fromTo(frame.current, { clipPath: clipFor('window', 0) }, { clipPath: clipFor('window', 1), ease: 'none', scrollTrigger: fold });
+    if (window.matchMedia(MQ.tablet).matches) {
+      gsap.fromTo(frame.current, { scale: 1 }, { scale: 0.96, ease: 'none', scrollTrigger: fold });
+    }
     if (window.matchMedia('(pointer: fine)').matches && content.current) {
       const x = gsap.quickTo(content.current, 'x', { duration: 1.2, ease: 'power3.out' });
       const y = gsap.quickTo(content.current, 'y', { duration: 1.2, ease: 'power3.out' });
@@ -147,7 +161,8 @@ export function Hero() {
 
   return (
     <section id="inicio" ref={root} aria-label="Apresentação" className="on-dark relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-mata text-white">
-      <div ref={media} className="hero-media absolute inset-0 -z-10 will-change-transform">
+      <div ref={frame} className="hero-frame absolute inset-0 -z-10 will-change-transform">
+      <div ref={media} className="hero-media absolute inset-0 will-change-transform">
         {/* A foto parada (primeiro quadro do vídeo) é o LCP: srcset responsivo e prioridade alta. */}
         <Picture
           slug={STILL}
@@ -180,16 +195,26 @@ export function Hero() {
         ) : null}
         <div aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,rgb(6_20_15/0.55)_0%,rgb(6_20_15/0)_26%),linear-gradient(20deg,rgb(9_30_23/0.92)_0%,rgb(9_30_23/0.55)_38%,rgb(9_30_23/0)_68%)]" />
       </div>
+      </div>
 
       <div className="shell relative flex flex-1 flex-col justify-end pb-[clamp(1.75rem,5vh,3.5rem)] pt-[calc(var(--header-h)+3rem)]">
         <div ref={content} className="max-w-[1280px] will-change-transform">
           <h1 className="text-step-5 leading-[0.96] tracking-[-0.02em]">
-            <span className="hero-line">
-              <span>Seu refúgio</span>
-            </span>{' '}
-            <span className="hero-line" style={{ '--d': '0.12s' } as React.CSSProperties}>
-              <span>em meio à natureza.</span>
-            </span>
+            {TITLE.map((line, li) => (
+              <Fragment key={li}>
+                {li > 0 ? ' ' : null}
+                <span className="hero-line">
+                  {line.map((word, wi) => (
+                    <Fragment key={word}>
+                      {wi > 0 ? ' ' : null}
+                      <span className="hero-word" style={{ '--w': TITLE.slice(0, li).flat().length + wi } as React.CSSProperties}>
+                        {word}
+                      </span>
+                    </Fragment>
+                  ))}
+                </span>
+              </Fragment>
+            ))}
           </h1>
           <p className="hero-fade mt-6 max-w-[34ch] text-step-1 leading-snug text-white/88">
             Descanso, lazer e hospitalidade em Paraguaçu Paulista, no interior de São Paulo.
@@ -211,6 +236,7 @@ export function Hero() {
       </div>
 
       <p
+        ref={coords}
         aria-label="Coordenadas do hotel: 22 graus e 25 minutos sul, 50 graus e 36 minutos oeste"
         className="hero-fade pointer-events-none absolute right-[max(var(--gutter),calc((100%-1800px)/2))] top-[calc(var(--header-h)+2.5rem)] hidden font-sans text-[0.8rem] tracking-[0.06em] text-white/70 [writing-mode:vertical-rl] md:block"
         style={{ animationDelay: '1.4s' }}

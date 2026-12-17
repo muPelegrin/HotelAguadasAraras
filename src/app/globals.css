@@ -282,14 +282,18 @@ html[data-modal='open'] {
   padding-bottom: 0.1em;
   margin-bottom: -0.1em;
 }
-.hero-line > span {
+/* Cada palavra sobe de dentro da linha, saindo do desfoque, com um leve giro que assenta. */
+.hero-word {
   display: inline-block;
-  animation: hero-rise 1.25s var(--ease-water) both;
-  animation-delay: calc(0.45s + var(--d, 0s));
+  transform-origin: 0% 100%;
+  animation: hero-word 1.15s var(--ease-water) both;
+  animation-delay: calc(0.4s + var(--w, 0) * 0.075s);
 }
-@keyframes hero-rise {
+@keyframes hero-word {
   from {
-    transform: translateY(108%);
+    opacity: 0;
+    transform: translateY(72%) rotate(5deg);
+    filter: blur(10px);
   }
 }
 .hero-fade {
@@ -304,7 +308,7 @@ html[data-modal='open'] {
 }
 @media (prefers-reduced-motion: reduce) {
   .hero-media,
-  .hero-line > span,
+  .hero-word,
   .hero-fade {
     animation: none;
   }

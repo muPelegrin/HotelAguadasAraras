@@ -42,6 +42,19 @@ test('data saver keeps the hero video from downloading', async ({ page }) => {
   expect(videoRequests).toEqual([]);
 });
 
+test('the first scroll folds the hero media into a rounded window', async ({ page }) => {
+  await page.goto('/');
+  await page.waitForTimeout(1500);
+  await page.mouse.wheel(0, 500);
+  await expect.poll(() => page.locator('#inicio .hero-frame').evaluate((el) => getComputedStyle(el).clipPath)).toContain('round');
+});
+
+test('the headline enters word by word but keeps its accessible text', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('h1 .hero-word')).toHaveCount(6);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Seu refúgio em meio à natureza.');
+});
+
 test('reduced motion keeps the hero still', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
