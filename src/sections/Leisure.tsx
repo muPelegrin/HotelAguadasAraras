@@ -15,6 +15,7 @@ function PoolStage() {
   const stage = useRef<HTMLDivElement>(null);
   const photo = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLDivElement>(null);
+  const ofuro = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const prefs = useMotionPrefs();
   const [near, setNear] = useState(false);
@@ -83,29 +84,37 @@ function PoolStage() {
     };
   }, [use3d]);
 
-  // Seção fixada: a foto assenta (zoom de 1,12 para 1) e o painel entra enquanto a rolagem continua.
+  // Seção fixada em dois tempos. Primeiro "a câmera sobe": a foto da piscina sai do zoom e o painel entra.
+  // Depois os ofurôs vêm para a frente: o cartão se ergue em perspectiva sobre a borda da água.
   useGsap(stage, ({ gsap, ScrollTrigger }) => {
     const mm = gsap.matchMedia();
     mm.add('(min-width: 768px)', () => {
       const tl = gsap.timeline({
-        scrollTrigger: { trigger: stage.current, start: 'top top', end: '+=55%', pin: true, scrub: 0.6, anticipatePin: 1 },
+        scrollTrigger: { trigger: stage.current, start: 'top top', end: '+=100%', pin: true, scrub: 0.6, anticipatePin: 1 },
       });
-      tl.fromTo(photo.current, { scale: 1.12 }, { scale: 1, ease: 'none' }, 0).fromTo(
-        panel.current,
-        { xPercent: -12, opacity: 0 },
-        { xPercent: 0, opacity: 1, ease: 'power2.out' },
-        0.1,
-      );
+      tl.fromTo(photo.current, { scale: 1.25 }, { scale: 1, ease: 'none', duration: 0.5 }, 0)
+        .fromTo(panel.current, { xPercent: -12, opacity: 0 }, { xPercent: 0, opacity: 1, ease: 'power2.out', duration: 0.4 }, 0.1)
+        .fromTo(
+          ofuro.current,
+          { rotateX: 38, yPercent: 40, opacity: 0, transformPerspective: 1100, transformOrigin: '50% 100%' },
+          { rotateX: 0, yPercent: 0, opacity: 1, ease: 'power2.out', duration: 0.45 },
+          0.5,
+        );
     });
     mm.add('(max-width: 767px)', () => {
       gsap.fromTo(photo.current, { scale: 1.1 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: stage.current, start: 'top bottom', end: 'bottom top', scrub: true } });
+      gsap.fromTo(
+        ofuro.current,
+        { rotateX: 24, yPercent: 20, transformPerspective: 900, transformOrigin: '50% 100%' },
+        { rotateX: 0, yPercent: 0, duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: ofuro.current, start: 'top 92%', once: true } },
+      );
     });
     ScrollTrigger.refresh();
     return () => mm.revert();
   });
 
   return (
-    <div ref={stage} data-testid="pool" className="on-dark relative h-[100svh] min-h-[560px] overflow-hidden bg-piscina text-white">
+    <div ref={stage} data-testid="pool" data-station="lazer" className="on-dark relative h-[100svh] min-h-[560px] overflow-hidden bg-piscina text-white">
       <div ref={photo} className="absolute inset-0 will-change-transform">
         <Picture slug={POOL_SLUG} alt={POOL.photo.alt.replace('Vista aérea', 'Vista aérea, feita por drone,')} sizes="100vw" className="absolute inset-0" imgClassName="h-full w-full object-cover" />
         {use3d ? (
@@ -133,6 +142,17 @@ function PoolStage() {
           ) : null}
         </div>
       </div>
+      <figure
+        ref={ofuro}
+        data-testid="pool-ofuro-card"
+        className="pointer-events-none absolute right-[var(--gutter)] top-[calc(var(--header-h)+1.25rem)] w-[44vw] overflow-hidden rounded-[var(--radius-photo)] bg-mata text-white shadow-[var(--shadow-float)] md:bottom-[max(6.5rem,12vh)] md:right-[max(var(--gutter),calc((100%-1800px)/2))] md:top-auto md:w-[clamp(220px,22vw,340px)]"
+      >
+        <Picture slug={OFUROS.photos[0].slug} alt={OFUROS.photos[0].alt} sizes="(min-width: 768px) 22vw, 80vw" imgClassName="aspect-[4/3] h-auto w-full object-cover" />
+        <figcaption className="flex flex-wrap items-baseline justify-between gap-x-3 px-3 py-2.5 md:px-4 md:py-3">
+          <span className="font-sans text-[0.95rem] font-semibold text-onda">{OFUROS.name}</span>
+          <span className="font-display text-[1.25rem] leading-none md:text-[1.6rem]">{OFUROS.temperature}</span>
+        </figcaption>
+      </figure>
     </div>
   );
 }

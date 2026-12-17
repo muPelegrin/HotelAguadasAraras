@@ -1,6 +1,8 @@
 'use client';
 
 import { useRef, useState, type KeyboardEvent, type PointerEvent as RPointerEvent } from 'react';
+import { useGsap } from '@/hooks/useGsap';
+import { perspectiveIn } from '@/motion/section-transitions';
 import { SUITES, SUITE_AMENITIES } from '@/data/suites';
 import { WHATSAPP } from '@/data/hotel';
 import { Carousel } from '@/components/Carousel';
@@ -26,6 +28,10 @@ export function Suites() {
   const [active, setActive] = useState(0);
   const [viewer, setViewer] = useState<number | null>(null);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
+  const root = useRef<HTMLElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  // O bloco das suítes entra como uma página que se assenta: um leve giro no eixo vertical, uma vez.
+  useGsap(root, (tools) => perspectiveIn(tools, stage.current, 'y', -8, { start: 'top 85%' }));
   // Inclinação 3D sutil do quadro da foto conforme o cursor (CSS 3D).
   const tiltRef = useRef<HTMLDivElement>(null);
   const onTiltMove = (e: RPointerEvent<HTMLDivElement>) => {
@@ -63,7 +69,7 @@ export function Suites() {
   };
 
   return (
-    <section id="suites" aria-labelledby="suites-title" className="bg-cal-2 py-[clamp(5rem,11vw,9rem)]">
+    <section id="suites" ref={root} aria-labelledby="suites-title" className="bg-cal-2 py-[clamp(5rem,11vw,9rem)]">
       <div className="shell">
         <div className="grid gap-6 lg:grid-cols-12">
           <h2 id="suites-title" className="text-step-4 text-mata lg:col-span-6">
@@ -81,7 +87,7 @@ export function Suites() {
           </div>
         </div>
 
-        <div className="mt-14 grid gap-10 lg:grid-cols-12 lg:gap-8">
+        <div ref={stage} className="mt-14 grid gap-10 lg:grid-cols-12 lg:gap-8">
           <div
             role="tablist"
             aria-label="Categorias de suíte"
@@ -125,6 +131,7 @@ export function Suites() {
             role="tabpanel"
             id={`panel-${suite.id}`}
             aria-labelledby={`tab-${suite.id}`}
+            data-flip=""
             className="suite-panel grid gap-8 lg:col-span-8 xl:grid-cols-[1.35fr_1fr]"
           >
             <div ref={tiltRef} onPointerMove={onTiltMove} onPointerLeave={onTiltLeave} className="tilt">

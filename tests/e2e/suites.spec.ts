@@ -70,3 +70,11 @@ test('reserving a suite opens the booking dialog naming it', async ({ page }) =>
   await expect(dialog).toBeVisible();
   await expect(dialog).toContainText('Suíte Standard Triplo');
 });
+
+test('switching suites flips the panel in 3D and settles flat', async ({ page }) => {
+  await page.goto('/#suites');
+  await page.getByRole('tab', { name: /Standard Duplo/ }).click();
+  const panel = page.getByRole('tabpanel');
+  await expect(panel).toHaveAttribute('data-flip', '');
+  await expect.poll(() => panel.evaluate((el) => getComputedStyle(el).transform)).toMatch(/^(none|matrix\(1, 0, 0, 1, 0, 0\))$/);
+});

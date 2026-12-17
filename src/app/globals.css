@@ -315,14 +315,16 @@ html[data-modal='open'] {
 }
 
 /* ——— Suítes: troca de painel e inclinação 3D ——— */
+/* Troca de suíte como virar uma página: o painel gira levemente no eixo vertical e se revela da esquerda. */
 .suite-panel {
-  animation: suite-in 0.8s var(--ease-water) both;
+  transform-origin: 0% 50%;
+  animation: suite-in 0.9s var(--ease-water) both;
 }
 @keyframes suite-in {
   from {
     opacity: 0;
-    clip-path: inset(0 0 0 8%);
-    transform: translateX(14px);
+    clip-path: inset(0 0 0 30%);
+    transform: perspective(1400px) rotateY(10deg) translateX(14px);
   }
   to {
     opacity: 1;

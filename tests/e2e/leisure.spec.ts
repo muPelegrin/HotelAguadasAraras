@@ -36,7 +36,7 @@ test('leisure list covers redário, bar molhado, playground, quadra de areia', a
 
 test('without WebGL the pool photo is shown', async ({ page }) => {
   await page.goto('/?3d=off#lazer');
-  await expect(page.getByTestId('pool').locator('img')).toBeVisible();
+  await expect(page.getByTestId('pool').getByRole('img', { name: /Vista aérea, feita por drone/ })).toBeVisible();
   await expect(page.getByTestId('pool').locator('canvas')).toHaveCount(0);
 });
 
@@ -53,4 +53,31 @@ test('forced WebGL pool reacts to the pointer without errors', async ({ page }) 
   await page.mouse.move(box.x + box.width * 0.7, box.y + box.height * 0.4, { steps: 12 });
   await page.waitForTimeout(800);
   expect(errors).toEqual([]);
+});
+
+test('the pinned pool stage brings the ofurôs forward in perspective', async ({ page }) => {
+  await page.goto('/');
+  const stage = page.getByTestId('pool');
+  const card = page.getByTestId('pool-ofuro-card');
+  // As seções fixadas são montadas no ócio: realinha antes de percorrer o trecho fixado.
+  for (const wait of [900, 900]) {
+    await stage.evaluate((el) => el.scrollIntoView({ block: 'start' }));
+    await page.waitForTimeout(wait);
+  }
+  await page.evaluate(() => window.scrollBy(0, window.innerHeight * 1.02));
+  await page.waitForTimeout(1400);
+  await expect(card).toBeInViewport();
+  await expect(card).toContainText('32 °C');
+  const rot = await card.evaluate((el) => /rotateX\((-?[\d.]+)deg\)/.exec(el.style.transform)?.[1] ?? '0');
+  expect(Math.abs(Number(rot))).toBeLessThan(0.5);
+});
+
+test('on phones the ofurô card shows without pinning', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const card = page.getByTestId('pool-ofuro-card');
+  await card.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await page.waitForTimeout(1500);
+  await expect(card).toBeInViewport();
+  await expect(card).toContainText('32 °C');
 });
