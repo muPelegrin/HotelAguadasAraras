@@ -112,3 +112,10 @@ test('loads and scrolls to the end without console errors', async ({ page }) => 
   await page.waitForTimeout(500);
   expect(errors).toEqual([]);
 });
+
+test('arriving with an anchor lands on that section even after pinned sections add height', async ({ page }) => {
+  await page.goto('/#day-use');
+  await page.waitForTimeout(1500);
+  const top = await page.locator('#day-use').evaluate((el) => el.getBoundingClientRect().top);
+  expect(Math.abs(top)).toBeLessThan(120);
+});

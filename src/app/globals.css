@@ -346,3 +346,20 @@ html[data-modal='open'] {
     transition: none;
   }
 }
+
+/* ——— Day Use: ingresso com picote ——— */
+.ticket {
+  border-radius: 22px;
+  --notch: 14px;
+  -webkit-mask:
+    radial-gradient(circle var(--notch) at 0 var(--tear-y, 62%), #0000 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--notch) at 100% var(--tear-y, 62%), #0000 98%, #000) right / 51% 100% no-repeat;
+  mask:
+    radial-gradient(circle var(--notch) at 0 var(--tear-y, 62%), #0000 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--notch) at 100% var(--tear-y, 62%), #0000 98%, #000) right / 51% 100% no-repeat;
+}
+.ticket-tear {
+  height: 0;
+  margin-inline: 22px;
+  border-top: 2px dashed rgb(20 33 28 / 0.18);
+}

@@ -91,8 +91,8 @@ function PoolStage() {
       });
       tl.fromTo(photo.current, { scale: 1.12 }, { scale: 1, ease: 'none' }, 0).fromTo(
         panel.current,
-        { xPercent: -12, autoAlpha: 0 },
-        { xPercent: 0, autoAlpha: 1, ease: 'power2.out' },
+        { xPercent: -12, opacity: 0 },
+        { xPercent: 0, opacity: 1, ease: 'power2.out' },
         0.1,
       );
     });

@@ -113,8 +113,8 @@ export function Hero() {
   useGsap(root, ({ gsap }) => {
     const trigger = { trigger: root.current, start: 'top top', end: 'bottom top', scrub: true };
     gsap.to(media.current, { yPercent: 14, scale: 1.06, ease: 'none', scrollTrigger: trigger });
-    gsap.to(content.current, { yPercent: -22, autoAlpha: 0.1, ease: 'none', scrollTrigger: { ...trigger, end: '75% top' } });
-    gsap.to(bar.current, { yPercent: -40, autoAlpha: 0, ease: 'none', scrollTrigger: { ...trigger, end: '45% top' } });
+    gsap.to(content.current, { yPercent: -22, opacity: 0.1, ease: 'none', scrollTrigger: { ...trigger, end: '75% top' } });
+    gsap.to(bar.current, { yPercent: -40, opacity: 0, ease: 'none', scrollTrigger: { ...trigger, end: '45% top' } });
     if (window.matchMedia('(pointer: fine)').matches && content.current) {
       const x = gsap.quickTo(content.current, 'x', { duration: 1.2, ease: 'power3.out' });
       const y = gsap.quickTo(content.current, 'y', { duration: 1.2, ease: 'power3.out' });

@@ -10,7 +10,7 @@ export const DINING = {
   moments: [
     { name: 'Restaurante', text: 'Café da manhã e almoço caseiro, inclusive para quem vem no Day Use.' },
     { name: 'Bar molhado', text: 'Drinks e caipirinhas à beira da piscina.' },
-    { name: 'Datas especiais', text: 'Ceias e almoços temáticos nos pacotes de feriado.' },
+    { name: 'Datas especiais', text: 'Ceias e almoços especiais nos pacotes de feriado.' },
   ],
   photos: {
     plate: { slug: 'prato-caseiro', alt: 'Prato caseiro com arroz, carne ao molho e batatas fritas, com taça de vidro sobre a mesa de madeira' },

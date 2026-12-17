@@ -4,7 +4,7 @@ import type { Photo } from './suites';
 export const DAY_USE = {
   name: 'Day Use Completo',
   intro:
-    'Um dia inteiro de descanso sem precisar pernoitar: piscina principal em temperatura ambiente, ofurôs, redário sob as árvores e almoço caseiro no restaurante do hotel.',
+    'Aproveite toda a área externa do hotel: piscina principal em temperatura ambiente, ofurôs, redário sob as árvores e um almoço caseiro no restaurante.',
   included: [
     'Café da manhã no restaurante do hotel',
     'Piscina principal em temperatura ambiente',
