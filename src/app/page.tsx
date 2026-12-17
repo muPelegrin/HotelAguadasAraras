@@ -4,6 +4,8 @@ import { ScrollProgress } from '@/components/ScrollProgress';
 import { WhatsAppFab } from '@/components/WhatsAppFab';
 import { MobileBookBar } from '@/components/MobileBookBar';
 import { NAV } from '@/data/nav';
+import { Hero } from '@/sections/Hero';
+import { PackagesBand } from '@/sections/PackagesBand';
 
 export default function Home() {
   return (
@@ -14,7 +16,8 @@ export default function Home() {
       <ScrollProgress />
       <Header />
       <main id="conteudo" tabIndex={-1}>
-        <section id="inicio" className="min-h-screen bg-mata" />
+        <Hero />
+        <PackagesBand />
         {NAV.map((n) => (
           <section key={n.href} id={n.href.slice(1)} className="min-h-screen" />
         ))}

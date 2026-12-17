@@ -262,3 +262,49 @@ html[data-modal='open'] {
     transform: translateY(8px) scale(0.96);
   }
 }
+
+/* ——— Hero: a única orquestração de entrada da página ——— */
+.hero-media {
+  animation: hero-open 1.7s var(--ease-water) both;
+}
+@keyframes hero-open {
+  from {
+    clip-path: inset(10% 8% 12% 8% round 28px);
+  }
+  to {
+    clip-path: inset(0 0 0 0 round 0);
+  }
+}
+.hero-line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
+}
+.hero-line > span {
+  display: inline-block;
+  animation: hero-rise 1.25s var(--ease-water) both;
+  animation-delay: calc(0.45s + var(--d, 0s));
+}
+@keyframes hero-rise {
+  from {
+    transform: translateY(108%);
+  }
+}
+.hero-fade {
+  animation: hero-fade 1s var(--ease-water) both;
+  animation-delay: 0.9s;
+}
+@keyframes hero-fade {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-media,
+  .hero-line > span,
+  .hero-fade {
+    animation: none;
+  }
+}

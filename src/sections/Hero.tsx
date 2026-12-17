@@ -1,0 +1,193 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import { BookingTrigger } from '@/components/BookingProvider';
+import { BookingForm } from '@/components/BookingForm';
+import { ButtonLink } from '@/components/Button';
+import { useMotionPrefs } from '@/hooks/useMotionPrefs';
+import { useGsap } from '@/hooks/useGsap';
+import { canUseWebGL } from '@/three/support';
+import type { HeroDroplets } from '@/three/heroDroplets';
+
+const POSTER = '/media/hero-poster.webp';
+
+/** Espera o vídeo ter quadros; se não vier em 4 s, usa o pôster como fundo do 3D. */
+function mediaSource(video: HTMLVideoElement): Promise<HTMLVideoElement | HTMLImageElement> {
+  if (video.readyState >= 2) return Promise.resolve(video);
+  return new Promise((resolve) => {
+    const fallback = async () => {
+      const img = new Image();
+      img.src = POSTER;
+      try {
+        await img.decode();
+      } catch {
+        /* o pôster é estático; se falhar, o 3D usa a textura vazia */
+      }
+      resolve(img);
+    };
+    const timer = window.setTimeout(() => {
+      video.removeEventListener('loadeddata', ok);
+      fallback();
+    }, 4000);
+    const ok = () => {
+      window.clearTimeout(timer);
+      resolve(video);
+    };
+    video.addEventListener('loadeddata', ok, { once: true });
+  });
+}
+
+export function Hero() {
+  const root = useRef<HTMLElement>(null);
+  const media = useRef<HTMLDivElement>(null);
+  const content = useRef<HTMLDivElement>(null);
+  const bar = useRef<HTMLDivElement>(null);
+  const video = useRef<HTMLVideoElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const prefs = useMotionPrefs();
+  const [use3d, setUse3d] = useState(false);
+  const [ready, setReady] = useState(false);
+
+  // Vídeo: só toca quando o visitante não pediu menos movimento e a conexão comporta.
+  useEffect(() => {
+    if (!prefs.ready) return;
+    const v = video.current;
+    if (!v) return;
+    v.muted = true;
+    v.defaultMuted = true;
+    if (prefs.lite) {
+      v.pause();
+      return;
+    }
+    const src = window.innerWidth >= 900 ? '/media/hero-720.mp4' : '/media/hero-480.mp4';
+    if (!v.currentSrc.endsWith(src)) v.src = src;
+    v.play().catch(() => {
+      /* autoplay bloqueado: o pôster continua visível */
+    });
+    if (canUseWebGL()) setUse3d(true);
+  }, [prefs.ready, prefs.lite]);
+
+  // Gotas 3D carregadas sob demanda.
+  useEffect(() => {
+    if (!use3d) return;
+    const v = video.current;
+    const c = canvas.current;
+    if (!v || !c) return;
+    let cancelled = false;
+    let api: HeroDroplets | null = null;
+    const fine = window.matchMedia('(pointer: fine)').matches;
+
+    const onPointer = (e: PointerEvent) => {
+      api?.setPointer((e.clientX / window.innerWidth) * 2 - 1, -((e.clientY / window.innerHeight) * 2 - 1));
+    };
+    const onScroll = () => {
+      const h = root.current?.offsetHeight || window.innerHeight;
+      api?.setScroll(Math.min(1, Math.max(0, window.scrollY / h)));
+    };
+
+    (async () => {
+      const [{ mountHeroDroplets }, source] = await Promise.all([import('@/three/heroDroplets'), mediaSource(v)]);
+      if (cancelled) return;
+      try {
+        api = mountHeroDroplets(c, source, { compact: window.innerWidth < 768, envUrl: POSTER, onFail: () => setUse3d(false) });
+      } catch {
+        setUse3d(false);
+        return;
+      }
+      onScroll();
+      requestAnimationFrame(() => setReady(true));
+      if (fine) window.addEventListener('pointermove', onPointer, { passive: true });
+      window.addEventListener('scroll', onScroll, { passive: true });
+    })();
+
+    return () => {
+      cancelled = true;
+      window.removeEventListener('pointermove', onPointer);
+      window.removeEventListener('scroll', onScroll);
+      api?.dispose();
+      setReady(false);
+    };
+  }, [use3d]);
+
+  // Parallax: o fundo desce mais devagar que o texto; o texto se afasta e esmaece.
+  useGsap(root, ({ gsap }) => {
+    const trigger = { trigger: root.current, start: 'top top', end: 'bottom top', scrub: true };
+    gsap.to(media.current, { yPercent: 14, scale: 1.06, ease: 'none', scrollTrigger: trigger });
+    gsap.to(content.current, { yPercent: -22, autoAlpha: 0.1, ease: 'none', scrollTrigger: { ...trigger, end: '75% top' } });
+    gsap.to(bar.current, { yPercent: -40, autoAlpha: 0, ease: 'none', scrollTrigger: { ...trigger, end: '45% top' } });
+    if (window.matchMedia('(pointer: fine)').matches && content.current) {
+      const x = gsap.quickTo(content.current, 'x', { duration: 1.2, ease: 'power3.out' });
+      const y = gsap.quickTo(content.current, 'y', { duration: 1.2, ease: 'power3.out' });
+      const move = (e: PointerEvent) => {
+        x(((e.clientX / window.innerWidth) - 0.5) * -14);
+        y(((e.clientY / window.innerHeight) - 0.5) * -8);
+      };
+      window.addEventListener('pointermove', move, { passive: true });
+      return () => window.removeEventListener('pointermove', move);
+    }
+  });
+
+  return (
+    <section id="inicio" ref={root} aria-label="Apresentação" className="on-dark relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-mata text-white">
+      <div ref={media} className="hero-media absolute inset-0 -z-10 will-change-transform">
+        <video
+          ref={video}
+          poster={POSTER}
+          muted
+          playsInline
+          loop
+          preload="none"
+          aria-hidden
+          tabIndex={-1}
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+        {use3d ? (
+          <canvas
+            ref={canvas}
+            aria-hidden
+            data-ready={ready}
+            className={`absolute inset-0 h-full w-full transition-opacity duration-1000 ${ready ? 'opacity-100' : 'opacity-0'}`}
+          />
+        ) : null}
+        <div aria-hidden className="absolute inset-0 bg-[linear-gradient(180deg,rgb(6_20_15/0.55)_0%,rgb(6_20_15/0)_26%),linear-gradient(20deg,rgb(9_30_23/0.92)_0%,rgb(9_30_23/0.55)_38%,rgb(9_30_23/0)_68%)]" />
+      </div>
+
+      <div className="shell relative flex flex-1 flex-col justify-end pb-[clamp(1.75rem,5vh,3.5rem)] pt-[calc(var(--header-h)+3rem)]">
+        <div ref={content} className="max-w-[1040px] will-change-transform">
+          <h1 className="text-step-5 leading-[0.96] tracking-[-0.02em]">
+            <span className="hero-line">
+              <span>Seu refúgio</span>
+            </span>{' '}
+            <span className="hero-line" style={{ '--d': '0.12s' } as React.CSSProperties}>
+              <span>em meio à natureza.</span>
+            </span>
+          </h1>
+          <p className="hero-fade mt-6 max-w-[34ch] text-step-1 leading-snug text-white/88">
+            Descanso, lazer e hospitalidade em Paraguaçu Paulista, no interior de São Paulo.
+          </p>
+          <div className="hero-fade mt-8 flex flex-wrap gap-3" style={{ animationDelay: '1.05s' }}>
+            <BookingTrigger>Reservar hospedagem</BookingTrigger>
+            <ButtonLink href="#hotel" variant="ghost">
+              Conhecer o hotel
+            </ButtonLink>
+          </div>
+        </div>
+
+        {/* GSAP move o invólucro; a entrada em CSS fica no elemento interno (evita capturar opacidade 0). */}
+        <div ref={bar} className="mt-10 hidden lg:block">
+          <div className="hero-fade rounded-[var(--radius-panel)] border border-white/12 bg-mata/55 p-5 backdrop-blur-md" style={{ animationDelay: '1.25s' }}>
+            <BookingForm layout="bar" />
+          </div>
+        </div>
+      </div>
+
+      <p
+        aria-label="Coordenadas do hotel: 22 graus e 25 minutos sul, 50 graus e 36 minutos oeste"
+        className="hero-fade pointer-events-none absolute right-[var(--gutter)] top-[calc(var(--header-h)+2.5rem)] hidden font-sans text-[0.8rem] tracking-[0.06em] text-white/70 [writing-mode:vertical-rl] md:block"
+        style={{ animationDelay: '1.4s' }}
+      >
+        22°25′S 50°36′O
+      </p>
+    </section>
+  );
+}

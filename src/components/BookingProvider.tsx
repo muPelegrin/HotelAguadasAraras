@@ -37,7 +37,7 @@ export function BookingProvider({ children }: { children: ReactNode }) {
             <CloseIcon className="size-5" />
             <span className="sr-only">Fechar</span>
           </button>
-          <h2 id="booking-title" className="pr-12 text-[var(--text-step-3)]">
+          <h2 id="booking-title" className="pr-12 text-step-3">
             Reservar hospedagem
           </h2>
           {state.opts.context ? <p className="mt-2 text-tinta-2">{state.opts.context}</p> : null}
