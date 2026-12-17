@@ -1,0 +1,59 @@
+import { expect, test } from '@playwright/test';
+import { stubExternal } from './helpers';
+
+test.beforeEach(async ({ context, page }) => {
+  await stubExternal(context);
+  await page.goto('/#eventos');
+});
+
+test('presents the four official spaces with areas and dimensions', async ({ page }) => {
+  const section = page.locator('#eventos');
+  for (const name of ['Salão Água das Araras', 'Sala Copaíba', 'Sala Araucária', 'Sala Ipê']) {
+    await expect(section.getByRole('heading', { name, exact: true })).toBeVisible();
+  }
+  await expect(section).toContainText('293 m²');
+  await expect(section).toContainText('210 m²');
+  await expect(section).toContainText('70 m²');
+  await expect(section).toContainText('19,30 × 15,35 m');
+  await expect(section.getByRole('img', { name: /Comparação de tamanho das salas, na mesma escala/ })).toBeVisible();
+});
+
+test('never states the unconfirmed capacity', async ({ page }) => {
+  await expect(page.locator('body')).not.toContainText(/\b700\b/);
+});
+
+test('space card preselects the space in the quote form', async ({ page }) => {
+  const section = page.locator('#eventos');
+  await section.getByRole('article').filter({ has: page.getByRole('heading', { name: 'Sala Copaíba' }) }).getByRole('button', { name: /Solicitar orçamento/ }).click();
+  const form = page.getByRole('form', { name: 'Orçamento de evento' });
+  await expect(form.getByLabel('Espaço de interesse')).toHaveValue('Sala Copaíba');
+  await expect(form.getByLabel('Nome completo')).toBeFocused();
+});
+
+test('quote form requires name and event type', async ({ page, context }) => {
+  const form = page.getByRole('form', { name: 'Orçamento de evento' });
+  let opened = false;
+  context.on('page', () => (opened = true));
+  await form.getByRole('button', { name: 'Enviar pelo WhatsApp' }).click();
+  await page.waitForTimeout(300);
+  expect(opened).toBe(false);
+  await expect(form.getByLabel('Nome completo')).toBeFocused();
+});
+
+test('quote form opens the events WhatsApp with the composed message', async ({ page, context }) => {
+  const form = page.getByRole('form', { name: 'Orçamento de evento' });
+  await form.getByLabel('Nome completo').fill('Ana Souza');
+  await form.getByLabel('Tipo de evento').selectOption('Casamento / Bodas');
+  await form.getByLabel('Espaço de interesse').selectOption('Sala Araucária');
+  await form.getByLabel('Data estimada').fill('2027-05-20');
+  await form.getByLabel('Número de convidados').fill('120');
+  const [popup] = await Promise.all([context.waitForEvent('page'), form.getByRole('button', { name: 'Enviar pelo WhatsApp' }).click()]);
+  const url = new URL(popup.url());
+  expect(url.origin + url.pathname).toBe('https://wa.me/5518997765107');
+  const text = url.searchParams.get('text') ?? '';
+  expect(text).toContain('Ana Souza');
+  expect(text).toContain('Casamento / Bodas');
+  expect(text).toContain('Sala Araucária');
+  expect(text).toContain('20/05/2027');
+  expect(text).toContain('120');
+});
