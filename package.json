@@ -1,0 +1,41 @@
+{
+  "name": "hotel-agua-das-araras",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Landing page imersiva do Hotel Água das Araras — Paraguaçu Paulista (SP).",
+  "type": "module",
+  "scripts": {
+    "media": "node scripts/optimize-media.mjs",
+    "predev": "node scripts/optimize-media.mjs",
+    "dev": "next dev",
+    "prebuild": "node scripts/optimize-media.mjs",
+    "build": "next build",
+    "start": "serve out -l 3000",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e": "playwright test --trace off"
+  },
+  "dependencies": {
+    "gsap": "^3.15.1",
+    "next": "^16.5.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.63.0",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.187.0",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.5.2",
+    "serve": "^14.2.8",
+    "sharp": "^0.35.6",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,143 @@
+@import 'tailwindcss';
+
+/*
+ * Design tokens — Hotel Água das Araras.
+ * Cores derivadas do logotipo oficial (arara, sol, folha, onda) e das fotografias (mata, piscina).
+ */
+@theme {
+  --color-mata: #0f2a22;
+  --color-mata-2: #173a2f;
+  --color-folha: #2e7a4e;
+  --color-piscina: #0a5fa8;
+  --color-piscina-2: #0b6fc0;
+  --color-onda: #7cc3e8;
+  --color-arara: #c83d17;
+  --color-arara-2: #a9310f;
+  --color-sol: #f5c330;
+  --color-laranja: #e8782a;
+  --color-noite: #0b1a3a;
+  --color-cal: #f2f5f1;
+  --color-cal-2: #e6ece5;
+  --color-tinta: #14211c;
+  --color-tinta-2: #45554d;
+
+  --font-display: var(--font-gloock), 'Georgia', serif;
+  --font-sans: var(--font-figtree), system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --text-step--1: clamp(0.84rem, 0.82rem + 0.1vw, 0.9rem);
+  --text-step-0: clamp(1.0625rem, 1rem + 0.2vw, 1.125rem);
+  --text-step-1: clamp(1.25rem, 1.16rem + 0.4vw, 1.45rem);
+  --text-step-2: clamp(1.55rem, 1.35rem + 0.9vw, 2.1rem);
+  --text-step-3: clamp(2rem, 1.6rem + 1.8vw, 3.2rem);
+  --text-step-4: clamp(2.5rem, 1.8rem + 3.2vw, 4.8rem);
+  --text-step-5: clamp(2.75rem, 1.6rem + 5.4vw, 7.5rem);
+
+  --radius-photo: 2px;
+  --radius-panel: 20px;
+  --shadow-float: 0 18px 50px -12px rgb(8 28 21 / 0.35);
+  --shadow-soft: 0 10px 30px -14px rgb(8 28 21 / 0.25);
+
+  --ease-water: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root {
+  --gutter: clamp(1.25rem, 6vw, 6rem);
+  --header-h: 76px;
+  color-scheme: light;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: var(--header-h);
+    -webkit-text-size-adjust: 100%;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+  body {
+    background: var(--color-cal);
+    color: var(--color-tinta);
+    font-family: var(--font-sans);
+    font-size: var(--text-step-0);
+    line-height: 1.6;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    line-height: 1.04;
+    letter-spacing: -0.012em;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-piscina);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+  .on-dark :focus-visible,
+  .on-dark:focus-visible {
+    outline-color: var(--color-sol);
+  }
+  ::selection {
+    background: var(--color-sol);
+    color: var(--color-tinta);
+  }
+  img,
+  video,
+  canvas {
+    display: block;
+    max-width: 100%;
+  }
+}
+
+@layer components {
+  .shell {
+    padding-inline: var(--gutter);
+  }
+  .measure {
+    max-width: 62ch;
+  }
+  .skip-link {
+    position: fixed;
+    left: 1rem;
+    top: -4rem;
+    z-index: 100;
+    padding: 0.75rem 1.25rem;
+    border-radius: 999px;
+    background: var(--color-sol);
+    color: var(--color-tinta);
+    font-weight: 600;
+    transition: top 0.2s var(--ease-water);
+  }
+  .skip-link:focus {
+    top: 1rem;
+  }
+  /* Revelação por máscara usada por animações de scroll (estado inicial só quando JS ativo). */
+  .js [data-reveal='mask'] {
+    clip-path: inset(0 0 100% 0);
+  }
+  .js [data-reveal='mask-x'] {
+    clip-path: inset(0 100% 0 0);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .js [data-reveal='mask'],
+    .js [data-reveal='mask-x'] {
+      clip-path: none;
+    }
+  }
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
