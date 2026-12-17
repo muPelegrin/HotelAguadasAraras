@@ -308,3 +308,41 @@ html[data-modal='open'] {
     animation: none;
   }
 }
+
+/* ——— Suítes: troca de painel e inclinação 3D ——— */
+.suite-panel {
+  animation: suite-in 0.8s var(--ease-water) both;
+}
+@keyframes suite-in {
+  from {
+    opacity: 0;
+    clip-path: inset(0 0 0 8%);
+    transform: translateX(14px);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+    transform: none;
+  }
+}
+.tilt {
+  perspective: 1200px;
+}
+.tilt > * {
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transform-style: preserve-3d;
+  transition: transform 0.6s var(--ease-water);
+}
+.lightbox-img {
+  transform-origin: var(--zx, 50%) var(--zy, 50%);
+  transform: scale(var(--zs, 1));
+}
+@media (prefers-reduced-motion: reduce) {
+  .suite-panel {
+    animation: none;
+  }
+  .tilt > *,
+  .lightbox-img {
+    transition: none;
+  }
+}

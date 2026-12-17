@@ -8,6 +8,7 @@ import { Hero } from '@/sections/Hero';
 import { PackagesBand } from '@/sections/PackagesBand';
 import { About } from '@/sections/About';
 import { Leisure } from '@/sections/Leisure';
+import { Suites } from '@/sections/Suites';
 
 export default function Home() {
   return (
@@ -22,7 +23,8 @@ export default function Home() {
         <PackagesBand />
         <About />
         <Leisure />
-        {NAV.filter((n) => !['#hotel', '#lazer'].includes(n.href)).map((n) => (
+        <Suites />
+        {NAV.filter((n) => !['#hotel', '#lazer', '#suites'].includes(n.href)).map((n) => (
           <section key={n.href} id={n.href.slice(1)} className="min-h-screen" />
         ))}
       </main>
