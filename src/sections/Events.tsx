@@ -10,12 +10,15 @@ import { EventQuoteForm, type EventQuoteHandle } from '@/components/EventQuoteFo
 import { buttonClass } from '@/components/Button';
 import { useGsap } from '@/hooks/useGsap';
 import { revealMasks } from '@/animations/reveal';
+import { MQ } from '@/motion/motion-config';
 
 export function Events() {
   const root = useRef<HTMLElement>(null);
   const formRef = useRef<EventQuoteHandle>(null);
   const formBox = useRef<HTMLDivElement>(null);
   const [hover, setHover] = useState<string | null>(null);
+  const plans = useRef<HTMLDivElement>(null);
+  const grid = useRef<HTMLDivElement>(null);
   const [main, ...rooms] = EVENT_SPACES;
 
   const ask = (space: string) => {
@@ -23,7 +26,8 @@ export function Events() {
     formRef.current?.preselect(space);
   };
 
-  // Os contornos são "desenhados" (traço) quando entram na tela.
+  // Apresentação espacial: as plantas começam deitadas no chão, em perspectiva, e se erguem enquanto o
+  // traço é desenhado. Os cartões das salas saem de uma pilha no centro e se abrem em leque.
   useGsap(root, (tools) => {
     const { gsap } = tools;
     revealMasks(tools, root.current!);
@@ -33,6 +37,25 @@ export function Events() {
       { strokeDasharray: 1, strokeDashoffset: 1 },
       { strokeDashoffset: 0, duration: 1.8, ease: 'power2.inOut', stagger: 0.2, scrollTrigger: { trigger: rects[0], start: 'top 85%', once: true } },
     );
+    const mm = gsap.matchMedia();
+    mm.add(MQ.tablet, () => {
+      gsap.fromTo(
+        plans.current,
+        { rotateX: 58, transformPerspective: 1100, transformOrigin: '50% 100%' },
+        { rotateX: 0, ease: 'none', scrollTrigger: { trigger: plans.current, start: 'top 95%', end: 'top 45%', scrub: true } },
+      );
+      const cards = Array.from(grid.current!.querySelectorAll<HTMLElement>('[data-motion="fan"]'));
+      const mid = cards[Math.floor(cards.length / 2)];
+      cards.forEach((card, i) => {
+        const shift = () => (mid.offsetLeft - card.offsetLeft) * 0.86;
+        gsap.fromTo(
+          card,
+          { x: shift, rotate: (i - 1) * 6, scale: 0.92 },
+          { x: 0, rotate: 0, scale: 1, ease: 'none', scrollTrigger: { trigger: grid.current, start: 'top 90%', end: 'top 35%', scrub: true, invalidateOnRefresh: true } },
+        );
+      });
+    });
+    return () => mm.revert();
   });
 
   return (
@@ -77,15 +100,17 @@ export function Events() {
               Cada contorno usa a largura e a profundidade oficiais da sala. Passe o cursor sobre uma sala para encontrá-la.
             </p>
           </div>
-          <div className="lg:col-span-7">
+          <div ref={plans} data-motion="floor" className="lg:col-span-7">
             <FloorPlans spaces={rooms} highlight={hover} onHover={setHover} />
           </div>
         </div>
 
-        <div className="mt-12 grid gap-6 md:grid-cols-3">
-          {rooms.map((r) => (
+        <div ref={grid} className="mt-12 grid gap-6 md:grid-cols-3">
+          {rooms.map((r, i) => (
             <article
               key={r.id}
+              data-motion="fan"
+              style={{ zIndex: i === 1 ? 2 : 1 }}
               onPointerEnter={() => setHover(r.id)}
               onPointerLeave={() => setHover(null)}
               onFocus={() => setHover(r.id)}

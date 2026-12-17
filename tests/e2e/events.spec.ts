@@ -64,3 +64,21 @@ test('quote form opens the events WhatsApp with the composed message', async ({ 
   expect(text).toContain('20/05/2027');
   expect(text).toContain('120');
 });
+
+test('room cards fan out from a stack and the floor plans stand up as you scroll', async ({ page }) => {
+  await page.goto('/');
+  const section = page.locator('#eventos');
+  const cards = section.locator('[data-motion="fan"]');
+  await expect(cards).toHaveCount(3);
+  const plans = section.locator('[data-motion="floor"]');
+  // Realinha depois que as seções fixadas acima são montadas.
+  for (const wait of [900, 900, 1500]) {
+    await cards.last().evaluate((el) => el.scrollIntoView({ block: 'end', behavior: 'instant' }));
+    await page.waitForTimeout(wait);
+  }
+  for (const t of await cards.evaluateAll((els) => els.map((e) => getComputedStyle(e).transform))) {
+    expect(t).toMatch(/^(none|matrix\(1, 0, 0, 1, 0, 0\))$/);
+  }
+  const rot = await plans.evaluate((el) => /rotateX\((-?[\d.]+)deg\)/.exec(el.style.transform)?.[1] ?? '0');
+  expect(Math.abs(Number(rot))).toBeLessThan(0.5);
+});
