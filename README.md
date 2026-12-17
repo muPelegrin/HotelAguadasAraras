@@ -70,8 +70,9 @@ tests/           unit/ (Vitest) e e2e/ (Playwright)
 Todo texto comercial fica em `src/data/` e vem da auditoria. Os testes impedem que voltem ao site:
 
 - a palavra "aquecida" (a piscina principal é em temperatura ambiente; só os ofurôs são a 32 °C);
-- a capacidade de 700 pessoas do salão, que ainda aguarda confirmação;
-- depoimentos com nome e notas de avaliação sem data de conferência.
+- notas de avaliação sem data de conferência.
+
+A capacidade do salão (até 700 pessoas) e os quatro depoimentos publicados no site oficial foram liberados pelo hotel em 17/12/2026. Os depoimentos são citados sem edição, com o rótulo de fonte que o hotel usa; um teste confere o texto.
 
 Para publicar uma nota de avaliação, preencha `rating`, `scale`, `count` e `verifiedAt` em `src/data/reputation.ts`. Ela só aparece com os quatro campos preenchidos.
 
@@ -95,7 +96,7 @@ Os pacotes (`src/data/packages.ts`) somem sozinhos depois da data final, pelo re
 
 ## O que o hotel precisa confirmar antes de publicar
 
-1. Capacidade do Salão Água das Araras (e de cada sala, por formato).
+1. Capacidade de cada sala por formato (a do salão principal já foi liberada).
 2. Notas e número atuais de avaliações no Google, Tripadvisor e Booking.
 3. Perfil oficial do Facebook (`/AguaDasArarasHotel` ou `/aguadasararas`).
 4. Condições para hospedagem com pets.

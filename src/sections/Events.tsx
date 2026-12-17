@@ -2,6 +2,8 @@
 
 import { useRef, useState } from 'react';
 import { EVENT_SPACES } from '@/data/events';
+import { TESTIMONIALS } from '@/data/reputation';
+import { Quote } from '@/components/Quote';
 import { Picture } from '@/components/Picture';
 import { FloorPlans, formatM } from '@/components/FloorPlan';
 import { EventQuoteForm, type EventQuoteHandle } from '@/components/EventQuoteForm';
@@ -52,6 +54,7 @@ export function Events() {
           <div className="p-7 sm:p-10 lg:col-span-5">
             <p className="text-[0.95rem] font-semibold text-sol">{main.kind}</p>
             <h3 className="mt-2 text-step-3">{main.name}</h3>
+            {main.capacity ? <p className="mt-3 font-display text-step-2 leading-none text-sol">Até {main.capacity} pessoas</p> : null}
             <p className="mt-4 text-cal/80">{main.summary}</p>
             <ul className="mt-6 grid grid-cols-2 gap-x-4 gap-y-2 text-[0.95rem] text-cal/90">
               {main.features.map((f) => (
@@ -116,6 +119,16 @@ export function Events() {
               </div>
             </article>
           ))}
+        </div>
+
+        <div className="mt-20">
+          <h3 className="text-step-3">Quem já celebrou aqui</h3>
+          <div className="mt-10 grid gap-12 md:grid-cols-2 md:gap-16">
+            {TESTIMONIALS.filter((t) => t.topic === 'eventos').map((t) => (
+              <Quote key={t.author} t={t} tone="dark" />
+            ))}
+          </div>
+          <p className="mt-8 text-[0.88rem] text-cal/70">Depoimentos publicados pelo hotel em aguadasararas.com.br.</p>
         </div>
 
         <div ref={formBox} id="orcamento-evento" className="mt-20 grid gap-10 rounded-[var(--radius-panel)] border border-white/10 p-7 sm:p-10 lg:grid-cols-12">

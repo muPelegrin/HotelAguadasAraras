@@ -18,8 +18,15 @@ test('presents the four official spaces with areas and dimensions', async ({ pag
   await expect(section.getByRole('img', { name: /Comparação de tamanho das salas, na mesma escala/ })).toBeVisible();
 });
 
-test('never states the unconfirmed capacity', async ({ page }) => {
-  await expect(page.locator('body')).not.toContainText(/\b700\b/);
+test('states the main salon capacity and quotes the event testimonials the hotel publishes', async ({ page }) => {
+  const section = page.locator('#eventos');
+  const main = section.getByRole('article').filter({ has: page.getByRole('heading', { name: 'Salão Água das Araras', exact: true }) });
+  await expect(main).toContainText('Até 700 pessoas');
+  const quotes = section.getByRole('figure');
+  await expect(quotes).toHaveCount(2);
+  await expect(quotes.nth(0)).toContainText('Camila Martins');
+  await expect(quotes.nth(1)).toContainText('Célia & Marcos Garms');
+  await expect(quotes.nth(1)).toContainText('comemoramos a nossa história');
 });
 
 test('space card preselects the space in the quote form', async ({ page }) => {

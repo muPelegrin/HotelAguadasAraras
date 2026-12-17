@@ -28,7 +28,10 @@ describe('structured data', () => {
     expect(text).not.toContain('aggregateRating');
     expect(text).not.toContain('review');
     expect(text).not.toMatch(/aquecid/i);
-    expect(text).not.toMatch(/\b700\b/);
+  });
+
+  it('lists the main salon capacity as the official site does', () => {
+    expect(JSON.stringify(hotel.amenityFeature)).toContain('Salão de eventos para até 700 pessoas');
   });
 });
 

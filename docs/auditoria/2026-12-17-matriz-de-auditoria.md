@@ -90,7 +90,7 @@ Observação: as fotos oficiais das suítes têm apenas 640×426 px. São exibid
 
 | Espaço | Dados oficiais | Status | Inconsistências |
 |---|---|---|---|
-| Salão Água das Araras | Maior espaço, eventos sociais e corporativos; entrada privativa; climatização adiabática; banheiros masc./fem.; espaço cozinha; gerador para locação; 220 V | Confirmado (oficial) | "Espaço para 700 Pessoas" (grid) e "Salão de eventos para até 700 pessoas" (JSON-LD). **Briefing pede confirmação** → número não exibido como definitivo |
+| Salão Água das Araras | Maior espaço, eventos sociais e corporativos; entrada privativa; climatização adiabática; banheiros masc./fem.; espaço cozinha; gerador para locação; 220 V | Confirmado (oficial) | "Espaço para 700 Pessoas" (grid) e "Salão de eventos para até 700 pessoas" (JSON-LD). O briefing pedia confirmação; **o hotel liberou o uso das informações em 17/12/2026** → exibido como "Até 700 pessoas" |
 | Sala Copaíba | 293 m² (19,30 × 15,35 × 3,00 m); antessala para coffee break e credenciamento; 14 aparelhos de ar; mobiliário configurável; entrada privativa | Confirmado (oficial) | — |
 | Sala Araucária | 210 m² (13,70 × 15,35 × 2,60 m); térrea; iluminação natural; 7 aparelhos de ar-condicionado; tela para projeção; mobiliário configurável; Wi-Fi | Confirmado (oficial) | — |
 | Sala Ipê | 70 m² (10,20 × 6,60 × 3,00 m); reuniões de diretoria, workshops e minicursos; climatização silenciosa; luz natural; Wi-Fi; 220 V | Confirmado (oficial) | — |
@@ -139,14 +139,14 @@ Os pacotes vigentes vencem em 03/01/2027. No site novo, cada pacote tem data de 
 | Trip.com | 8,8 (41 avaliações) | Busca | Não exibido |
 | Momondo | 8,7 (201–203 opiniões) | Busca | Não exibido |
 | Site oficial — contador "4.8★ Satisfação de Hóspedes" | Sem fonte declarada | Não verificável | Não utilizado |
-| Site oficial — depoimentos ("Leandro A." Tripadvisor, "Sandra & Família" Booking, "Camila Martins" Google, "Célia & Marcos Garms") | Sem link para a avaliação original | **Não verificável** | **Não utilizados**: o briefing proíbe depoimentos sem fonte verificável |
+| Site oficial — depoimentos ("Leandro A." Tripadvisor, "Sandra & Família" Booking, "Camila Martins" Google Reviews, "Célia & Marcos Garms" Bodas de Prata) | Publicados pelo hotel na home e em /eventos, sem link para a avaliação original | Confirmado (oficial, liberado pelo hotel em 17/12/2026) | Citados sem edição, com o rótulo de fonte que o hotel usa e a nota "Depoimentos publicados pelo hotel". Hóspedes em Avaliações; eventos em Eventos |
 
 **Temas recorrentes nas avaliações públicas** (síntese de resultados de busca de Tripadvisor, Booking, Decolar, Trip.com e Brasil Locais; trechos literais não puderam ser conferidos):
 
 - Elogios frequentes: cordialidade da equipe; equipe de recreação, sobretudo com crianças; limpeza dos quartos; piscina; café da manhã e jantar; ambiente de natureza, afastado do centro.
 - Pontos de insatisfação recorrentes: Wi-Fi e sinal de celular fracos; avaliações antigas (2015–2016) com atraso na liberação de quartos; críticas pontuais à limpeza da piscina e de um ofurô (2022), a poucos guarda-sóis e a uma refeição considerada cara; custo-benefício com a menor nota entre os critérios (ExploraAI 7,8).
 
-**Decisão para o site**: a seção de reputação mostra *onde* ler as avaliações reais (Google, Tripadvisor, Booking), com links diretos, e os temas mais citados pelos hóspedes, sem citações nominais nem notas. As notas ficam em `src/data/reputation.ts` com o campo `verifiedAt` vazio; uma nota só aparece quando o hotel conferir e preencher valor e data.
+**Decisão para o site**: a seção de reputação mostra *onde* ler as avaliações reais (Google, Tripadvisor, Booking), com links diretos, os depoimentos que o próprio hotel publica (liberados em 17/12/2026) e os temas mais citados pelos hóspedes, sem notas. As notas ficam em `src/data/reputation.ts` com o campo `verifiedAt` vazio; uma nota só aparece quando o hotel conferir e preencher valor e data.
 
 ## 3. Identidade visual observada
 
@@ -168,7 +168,7 @@ Os pacotes vigentes vencem em 03/01/2027. No site novo, cada pacote tem data de 
 
 ## 6. Pendências para o hotel confirmar antes da publicação
 
-1. Capacidade do Salão Água das Araras (700 pessoas?) e a capacidade de cada sala por formato.
+1. ~~Capacidade do Salão Água das Araras~~ (liberada pelo hotel em 17/12/2026: até 700 pessoas). Falta a capacidade de cada sala por formato.
 2. Nota e número atuais de avaliações no Google, Tripadvisor e Booking, para preencher `reputation.ts`.
 3. Perfil canônico do Facebook (`/AguaDasArarasHotel` ou `/aguadasararas`).
 4. Condições para hospedagem com pets (porte, taxa, áreas permitidas).

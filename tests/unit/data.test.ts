@@ -9,10 +9,10 @@ import { LEISURE, POOL, OFUROS } from '@/data/leisure';
 import { DINING } from '@/data/dining';
 import { TOURISM } from '@/data/tourism';
 import { PACKAGES, activePackages } from '@/data/packages';
-import { REVIEW_PLATFORMS, visibleRatings, REVIEW_THEMES } from '@/data/reputation';
+import { REVIEW_PLATFORMS, visibleRatings, REVIEW_THEMES, TESTIMONIALS } from '@/data/reputation';
 import { NAV } from '@/data/nav';
 
-const all = { HOTEL, SUITES, SUITE_AMENITIES, EVENT_SPACES, GALLERY, DAY_TIMELINE, DAY_USE, LEISURE, POOL, OFUROS, DINING, TOURISM, PACKAGES, REVIEW_PLATFORMS, REVIEW_THEMES, NAV };
+const all = { HOTEL, SUITES, SUITE_AMENITIES, EVENT_SPACES, GALLERY, DAY_TIMELINE, DAY_USE, LEISURE, POOL, OFUROS, DINING, TOURISM, PACKAGES, REVIEW_PLATFORMS, REVIEW_THEMES, TESTIMONIALS, NAV };
 const allText = JSON.stringify(all);
 
 function collectPhotos(value: unknown, out: { slug: string; alt: string }[] = []) {
@@ -64,6 +64,11 @@ describe('confirmed facts', () => {
     expect(DAY_USE.advanceBooking).toMatch(/vagas limitadas por dia/);
   });
 
+  it('gives the main salon the capacity the hotel publishes', () => {
+    expect(EVENT_SPACES[0]).toMatchObject({ name: 'Salão Água das Araras', capacity: 700 });
+    expect(EVENT_SPACES.slice(1).every((s) => s.capacity === undefined)).toBe(true);
+  });
+
   it('separates the room-temperature pool from the 32 °C ofurôs', () => {
     expect(POOL.temperature).toBe('Temperatura ambiente');
     expect(OFUROS.count).toBe(3);
@@ -72,9 +77,8 @@ describe('confirmed facts', () => {
 });
 
 describe('things that must not be published', () => {
-  it('never calls anything heated and never states the unconfirmed 700-guest capacity', () => {
+  it('never calls anything heated', () => {
     expect(allText).not.toMatch(/aquecid/i);
-    expect(allText).not.toMatch(/\b700\b/);
   });
 
   it('shows no rating until the hotel confirms it', () => {
@@ -82,8 +86,19 @@ describe('things that must not be published', () => {
     expect(REVIEW_PLATFORMS.map((p) => p.name)).toEqual(['Google', 'Tripadvisor', 'Booking.com']);
   });
 
-  it('has no named testimonials', () => {
-    expect(allText).not.toMatch(/Leandro|Sandra & Família|Camila Martins|Garms/);
+  it('quotes only the testimonials the hotel publishes, word for word', () => {
+    expect(TESTIMONIALS.map((t) => [t.author, t.source, t.topic])).toEqual([
+      ['Leandro A.', 'Tripadvisor', 'hospedagem'],
+      ['Sandra & Família', 'Booking.com', 'hospedagem'],
+      ['Camila Martins', 'Google Reviews', 'eventos'],
+      ['Célia & Marcos Garms', 'Bodas de Prata', 'eventos'],
+    ]);
+    expect(TESTIMONIALS[1].quote).toBe(
+      'Quarto extremamente limpo, cama muito confortável e equipe nota 10. O redário e os ofurôs a 32°C sob as árvores são perfeitos para renovar as energias!',
+    );
+    expect(TESTIMONIALS[3].quote).toBe(
+      'Um dia que ficará para sempre em nossa memória e no coração. Nosso sincero obrigado pelo carinho de toda a equipe. Foi neste lugar incrível que comemoramos a nossa história!',
+    );
   });
 });
 

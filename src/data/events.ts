@@ -1,7 +1,7 @@
 /**
  * Fonte: aguadasararas.com.br/eventos. Áreas e dimensões oficiais.
- * A capacidade do salão principal publicada no site aguarda confirmação do hotel e NÃO é exibida
- * (ver pendência 1 em docs/auditoria).
+ * Capacidade do salão principal: "Espaço para 700 Pessoas" (home do site oficial), liberada pelo hotel
+ * para uso comercial em 17/12/2026. As salas não têm capacidade publicada.
  */
 import type { Photo } from './suites';
 
@@ -10,6 +10,8 @@ export type EventSpace = {
   name: string;
   kind: string;
   areaM2?: number;
+  /** Pessoas, como publicado pelo hotel. */
+  capacity?: number;
   dims?: { w: number; d: number; h: number };
   summary: string;
   features: string[];
@@ -21,6 +23,7 @@ export const EVENT_SPACES: EventSpace[] = [
     id: 'salao-agua-das-araras',
     name: 'Salão Água das Araras',
     kind: 'Salão principal de grande porte',
+    capacity: 700,
     summary: 'Nosso maior e mais suntuoso espaço para grandes eventos sociais e corporativos.',
     features: [
       'Entrada privativa',

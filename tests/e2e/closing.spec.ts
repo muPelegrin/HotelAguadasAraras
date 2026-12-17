@@ -15,6 +15,16 @@ test('reputation links to the real platforms and shows no unverified rating', as
   await expect(section).toContainText('Temas mais frequentes');
 });
 
+test('reputation quotes the guest testimonials published by the hotel, with their source', async ({ page }) => {
+  const quotes = page.locator('#avaliacoes').getByRole('figure');
+  await expect(quotes).toHaveCount(2);
+  await expect(quotes.nth(0)).toContainText('Leandro A.');
+  await expect(quotes.nth(0)).toContainText('Tripadvisor');
+  await expect(quotes.nth(1)).toContainText('Sandra & Família');
+  await expect(quotes.nth(1)).toContainText('ofurôs a 32°C');
+  await expect(page.locator('#avaliacoes')).toContainText('publicados pelo hotel');
+});
+
 test('tourism lists the six attractions published by the hotel, each with a map link', async ({ page }) => {
   const items = page.locator('#turismo').getByRole('listitem');
   await expect(items).toHaveCount(6);
