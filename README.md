@@ -43,7 +43,7 @@ Testes unitários (Vitest): montagem das URLs da Omnibees e do WhatsApp, validad
 npm run build && npm run test:e2e
 ```
 
-Testes de ponta a ponta (Playwright, no desktop e no celular): reserva, Day Use, eventos, carrosséis, galeria e visualizador, menu, teclado, movimento reduzido, 3D, ausência de erros no console, transbordamento em seis larguras de tela e estrutura acessível.
+Testes de ponta a ponta (Playwright, no desktop, no tablet e no celular): reserva, Day Use, eventos, carrosséis, galeria e visualizador, menu, teclado, movimento reduzido, 3D, a arara (estações, desvio de CTAs e títulos, parada quando escondida), movimento de cada seção, ausência de erros no console, transbordamento em seis larguras de tela, redimensionamento no meio da página e estrutura acessível.
 
 ```bash
 npm run lint && npm run typecheck
@@ -53,13 +53,15 @@ npm run lint && npm run typecheck
 
 ```
 assets/source/   fotos, marca e vídeo oficiais (originais)
-scripts/         pipeline de mídia (sharp + ffmpeg)
+scripts/         pipeline de mídia (sharp + ffmpeg) e mascot/ (vetorização da arara do logo)
 src/app/         layout, página, metadados, sitemap e robots
 src/sections/    as 12 seções da página, na ordem da narrativa
 src/components/  primitivos de interface (diálogo, carrossel, visualizador, formulários, cabeçalho…)
 src/three/       cenas WebGL: gotas d'água do hero e lâmina d'água da piscina
-src/hooks/       preferências de movimento, hidratação e GSAP com limpeza automática
+src/hooks/       preferências de movimento, hidratação, GSAP com limpeza automática e a fila de montagem no ócio
 src/animations/  GSAP/ScrollTrigger e revelações
+src/motion/      experiência de rolagem: profundidades, recortes, perspectiva e a linha do tempo com profundidade
+src/mascot/      a arara da marca: estados, olhar, estações, desenho do SVG e o componente
 src/data/        todo o conteúdo comercial, tipado e com a fonte de cada informação
 src/lib/         reserva (Omnibees), WhatsApp e SEO
 tests/           unit/ (Vitest) e e2e/ (Playwright)
@@ -94,6 +96,20 @@ Os pacotes (`src/data/packages.ts`) somem sozinhos depois da data final, pelo re
 - O vídeo aéreo do hero segue a mesma regra. Quando pode tocar, um script inline começa o download já durante a leitura do HTML, sem esperar o JavaScript da página. A regra fica num só lugar: `isLiteEnvironment` em `src/hooks/useMotionPrefs.ts`.
 - `?3d=force` força o 3D e `?3d=off` desliga (para depuração e testes).
 - As animações de rolagem (GSAP/ScrollTrigger) são montadas quando o navegador fica ocioso.
+
+## A arara da marca
+
+A arara do logotipo espia pela borda direita em quatro momentos (topo, piscina, "Um dia" e convite final), observa o conteúdo, segue o cursor com o olhar, pisca e se esconde. É um SVG vetorizado do próprio logotipo (`public/mascot/arara.svg`), animado por `src/mascot/`. Para regenerá-lo a partir de `assets/source/brand/logo-preta.webp`:
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install vtracer pillow numpy
+```
+
+```bash
+.venv/bin/python scripts/mascot/vectorize-arara.py public/mascot/arara.raw.svg && npx svgo@3 --config scripts/mascot/svgo.config.mjs -i public/mascot/arara.raw.svg -o public/mascot/arara.svg && rm public/mascot/arara.raw.svg
+```
+
+Ela nunca cobre botões, títulos, o WhatsApp ou a barra de reserva (desvio automático), não aparece com movimento reduzido de forma animada (fica parada no topo e no final) e, no celular, só aparece no topo e no final.
 
 ## O que o hotel precisa confirmar antes de publicar
 
