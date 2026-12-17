@@ -61,7 +61,7 @@ export function Header() {
         data-state={state}
         className={`on-dark fixed inset-x-0 top-0 z-50 transition-[background-color,box-shadow,transform,backdrop-filter] duration-500 ease-[var(--ease-water)] ${
           solid ? 'bg-mata/85 shadow-[0_1px_0_rgb(255_255_255/0.06)] backdrop-blur-md' : 'bg-transparent'
-        } ${hidden && !menuOpen ? '-translate-y-full' : 'translate-y-0'}`}
+        } ${hidden && !menuOpen ? '-translate-y-full focus-within:translate-y-0' : 'translate-y-0'}`}
       >
         <div className="shell flex h-[var(--header-h)] items-center justify-between gap-6">
           <a href="#inicio" className="shrink-0 rounded-md" aria-label="Hotel Água das Araras, voltar ao início">

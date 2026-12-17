@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { HOTEL } from '@/data/hotel';
 import { Dialog } from './Dialog';
 import { CloseIcon, ExternalIcon } from './icons';
@@ -47,18 +47,20 @@ const SECTIONS: { title: string; items: string[] }[] = [
 /** Resumo das Políticas do Hotel publicadas no site oficial, com link para o texto completo (que prevalece). */
 export function PoliciesButton({ className = '' }: { className?: string }) {
   const [open, setOpen] = useState(false);
+  // O botão aparece mais de uma vez na página (contato e rodapé): cada diálogo precisa de um id próprio.
+  const titleId = useId();
   return (
     <>
       <button type="button" onClick={() => setOpen(true)} className={className}>
         Políticas do hotel
       </button>
-      <Dialog open={open} onClose={() => setOpen(false)} labelledBy="policies-title">
+      <Dialog open={open} onClose={() => setOpen(false)} labelledBy={titleId}>
         <div className="relative p-6 sm:p-9">
           <button type="button" onClick={() => setOpen(false)} className="absolute right-4 top-4 grid size-11 place-items-center rounded-full text-tinta-2 hover:bg-cal-2">
             <CloseIcon className="size-5" />
             <span className="sr-only">Fechar</span>
           </button>
-          <h2 id="policies-title" className="pr-12 text-step-3 text-mata">
+          <h2 id={titleId} className="pr-12 text-step-3 text-mata">
             Políticas do hotel
           </h2>
           <p className="mt-2 text-[0.95rem] text-tinta-2">Resumo das regras publicadas pelo hotel. O texto completo prevalece.</p>

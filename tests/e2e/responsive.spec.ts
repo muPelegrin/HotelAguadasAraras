@@ -58,3 +58,27 @@ test('headings never skip a level', async ({ page }) => {
   );
   for (let i = 1; i < levels.length; i++) expect(levels[i] - levels[i - 1]).toBeLessThanOrEqual(1);
 });
+
+test('every id in the document is unique', async ({ page }) => {
+  await page.goto('/');
+  const dupes = await page.evaluate(() => {
+    const seen = new Map<string, number>();
+    document.querySelectorAll('[id]').forEach((el) => seen.set(el.id, (seen.get(el.id) ?? 0) + 1));
+    return [...seen].filter(([, n]) => n > 1).map(([id]) => id);
+  });
+  expect(dupes).toEqual([]);
+});
+
+test('header comes back into view when it receives keyboard focus after hiding', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'cabeçalho com links só no desktop');
+  await page.goto('/');
+  await page.mouse.wheel(0, 1600);
+  await page.waitForTimeout(300);
+  await page.mouse.wheel(0, 600);
+  await page.waitForTimeout(700);
+  const header = page.locator('header[data-site-header]');
+  await page.locator('header[data-site-header] nav a').first().focus();
+  await page.waitForTimeout(700);
+  const top = await header.evaluate((el) => el.getBoundingClientRect().top);
+  expect(top).toBeGreaterThanOrEqual(0);
+});
