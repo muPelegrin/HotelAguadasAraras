@@ -1,0 +1,54 @@
+import { expect, test } from '@playwright/test';
+import { collectErrors, stubExternal } from './helpers';
+
+test.beforeEach(async ({ context }) => {
+  await stubExternal(context);
+});
+
+test('the hotel section presents the official positioning and pet friendly note', async ({ page }) => {
+  await page.goto('/#hotel');
+  const hotel = page.locator('#hotel');
+  await expect(hotel.getByRole('heading', { level: 2 })).toBeVisible();
+  await expect(hotel).toContainText('Pet friendly');
+  await expect(hotel).toContainText('Propiciar uma lembrança afetiva marcante');
+});
+
+test('pool is room temperature and the three ofurôs are 32 °C', async ({ page }) => {
+  await page.goto('/#lazer');
+  const pool = page.getByTestId('pool');
+  await expect(pool).toContainText('Temperatura ambiente');
+  await expect(pool).toContainText('10h às 22h');
+  const ofuros = page.getByTestId('ofuros');
+  await expect(ofuros).toContainText('32 °C');
+  await expect(ofuros).toContainText('agendamento prévio na recepção');
+  await expect(page.locator('#lazer')).not.toContainText(/aquecid/i);
+});
+
+test('leisure list covers redário, bar molhado, playground, quadra de areia', async ({ page }) => {
+  await page.goto('/#lazer');
+  const list = page.getByRole('list', { name: 'Estrutura de lazer' });
+  for (const name of ['Redário', 'Bar molhado', 'Playground infantil', 'Quadra de areia', 'Áreas verdes']) {
+    await expect(list.getByRole('heading', { name })).toBeVisible();
+  }
+  // Sem foto oficial da quadra: o item não pode exibir foto de outro lugar.
+  await expect(list.getByRole('listitem').filter({ hasText: 'Quadra de areia' }).locator('img')).toHaveCount(0);
+});
+
+test('without WebGL the pool photo is shown', async ({ page }) => {
+  await page.goto('/?3d=off#lazer');
+  await expect(page.getByTestId('pool').locator('img')).toBeVisible();
+  await expect(page.getByTestId('pool').locator('canvas')).toHaveCount(0);
+});
+
+test('forced WebGL pool reacts to the pointer without errors', async ({ page }) => {
+  const errors = collectErrors(page);
+  await page.goto('/?3d=force');
+  const pool = page.getByTestId('pool');
+  await pool.scrollIntoViewIfNeeded();
+  await expect(pool.locator('canvas[data-ready="true"]')).toHaveCount(1, { timeout: 15_000 });
+  const box = (await pool.boundingBox())!;
+  await page.mouse.move(box.x + box.width * 0.3, box.y + box.height * 0.5);
+  await page.mouse.move(box.x + box.width * 0.7, box.y + box.height * 0.4, { steps: 12 });
+  await page.waitForTimeout(800);
+  expect(errors).toEqual([]);
+});

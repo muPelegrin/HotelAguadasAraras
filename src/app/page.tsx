@@ -6,6 +6,8 @@ import { MobileBookBar } from '@/components/MobileBookBar';
 import { NAV } from '@/data/nav';
 import { Hero } from '@/sections/Hero';
 import { PackagesBand } from '@/sections/PackagesBand';
+import { About } from '@/sections/About';
+import { Leisure } from '@/sections/Leisure';
 
 export default function Home() {
   return (
@@ -18,7 +20,9 @@ export default function Home() {
       <main id="conteudo" tabIndex={-1}>
         <Hero />
         <PackagesBand />
-        {NAV.map((n) => (
+        <About />
+        <Leisure />
+        {NAV.filter((n) => !['#hotel', '#lazer'].includes(n.href)).map((n) => (
           <section key={n.href} id={n.href.slice(1)} className="min-h-screen" />
         ))}
       </main>
